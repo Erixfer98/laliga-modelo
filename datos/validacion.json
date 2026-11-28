@@ -1,12 +1,12 @@
 {
- "fecha": "27/11/2026 20:44 UTC",
+ "fecha": "28/11/2026 19:35 UTC",
  "ligas": {
   "brasileirao": {
-   "partidos": 742,
-   "ultimo": "26/11/2026",
+   "partidos": 743,
+   "ultimo": "27/11/2026",
    "temporadas": {
     "2025": 380,
-    "2026": 362
+    "2026": 363
    },
    "equipos": 24,
    "vacias": 0,
@@ -100,11 +100,11 @@
    "ok": true
   },
   "mls": {
-   "partidos": 1052,
-   "ultimo": "24/11/2026",
+   "partidos": 1054,
+   "ultimo": "27/11/2026",
    "temporadas": {
     "2025": 533,
-    "2026": 519
+    "2026": 521
    },
    "equipos": 30,
    "vacias": 0,
@@ -125,7 +125,8 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)"
+    "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
+    "ultimo partido hace 11 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
