@@ -1,12 +1,12 @@
 {
- "fecha": "29/11/2026 19:58 UTC",
+ "fecha": "01/12/2026 01:09 UTC",
  "ligas": {
   "brasileirao": {
-   "partidos": 744,
-   "ultimo": "28/11/2026",
+   "partidos": 750,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "2025": 380,
-    "2026": 364
+    "2026": 370
    },
    "equipos": 24,
    "vacias": 0,
@@ -16,11 +16,11 @@
    "ok": true
   },
   "bundesliga": {
-   "partidos": 396,
-   "ultimo": "22/11/2026",
+   "partidos": 405,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "2025-26": 306,
-    "2026-27": 90
+    "2026-27": 99
    },
    "equipos": 21,
    "vacias": 0,
@@ -58,11 +58,11 @@
    "ok": true
   },
   "laliga": {
-   "partidos": 509,
-   "ultimo": "23/11/2026",
+   "partidos": 518,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 129
+    "2026-27": 138
    },
    "equipos": 23,
    "vacias": 0,
@@ -72,11 +72,11 @@
    "ok": true
   },
   "ligamx": {
-   "partidos": 326,
-   "ultimo": "28/11/2026",
+   "partidos": 328,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "Clausura 2026": 167,
-    "Apertura 2026": 159
+    "Apertura 2026": 161
    },
    "equipos": 19,
    "vacias": 0,
@@ -86,11 +86,11 @@
    "ok": true
   },
   "ligue1": {
-   "partidos": 405,
-   "ultimo": "22/11/2026",
+   "partidos": 414,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "2025-26": 306,
-    "2026-27": 99
+    "2026-27": 108
    },
    "equipos": 20,
    "vacias": 0,
@@ -126,16 +126,16 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 12 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 14 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "premier": {
-   "partidos": 490,
-   "ultimo": "23/11/2026",
+   "partidos": 500,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 110
+    "2026-27": 120
    },
    "equipos": 23,
    "vacias": 0,
@@ -145,11 +145,11 @@
    "ok": true
   },
   "seriea": {
-   "partidos": 500,
-   "ultimo": "23/11/2026",
+   "partidos": 508,
+   "ultimo": "29/11/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 120
+    "2026-27": 128
    },
    "equipos": 23,
    "vacias": 2,
