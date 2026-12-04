@@ -1,5 +1,5 @@
 {
- "fecha": "03/12/2026 14:32 UTC",
+ "fecha": "04/12/2026 20:22 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -72,11 +72,11 @@
    "ok": true
   },
   "ligamx": {
-   "partidos": 329,
-   "ultimo": "02/12/2026",
+   "partidos": 330,
+   "ultimo": "03/12/2026",
    "temporadas": {
     "Clausura 2026": 167,
-    "Apertura 2026": 162
+    "Apertura 2026": 163
    },
    "equipos": 19,
    "vacias": 0,
@@ -126,16 +126,16 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 16 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 17 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "premier": {
-   "partidos": 509,
-   "ultimo": "02/12/2026",
+   "partidos": 510,
+   "ultimo": "03/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 129
+    "2026-27": 130
    },
    "equipos": 23,
    "vacias": 0,
