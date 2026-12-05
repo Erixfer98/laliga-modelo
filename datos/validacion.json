@@ -1,5 +1,5 @@
 {
- "fecha": "04/12/2026 20:22 UTC",
+ "fecha": "05/12/2026 19:55 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -126,7 +126,7 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 17 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 18 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
