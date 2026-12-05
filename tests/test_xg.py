@@ -142,3 +142,21 @@ def test_compacto_trae_xg_solo_en_goles(tmp_path, monkeypatch):
     goles = kuota.vista_partido(df, "laliga", "Racing Santander", "Real Madrid", "goles", modo="compacto")
     assert goles["xg"]["local"]["favor"]["media"] == 0.97 and goles["xg"]["visitante"]["favor"]["media"] == 3.36
     assert kuota.vista_partido(df, "laliga", "Racing Santander", "Real Madrid", "corners", modo="compacto")["xg"] is None
+
+
+def test_media_liga_xg_temporada_actual_y_lado(tmp_path):
+    actual = [("2026-27", f"{d:02d}/11/2026", "A", "B", 2.0, 1.0) for d in range(1, 31)]      # 30 partidos: alcanza
+    vieja = [("2025-26", "01/03/2026", "A", "B", 9.0, 9.0)]                                   # otra temporada: no cuenta
+    pd.DataFrame(actual + vieja, columns=XG6).to_csv(tmp_path / "xg_laliga.csv", index=False)
+    xg = kuota.xg_reciente("laliga", "A", "B", carpeta=str(tmp_path))
+    assert xg["liga"] == {"casa": 2.0, "fuera": 1.0, "partidos": 30, "temporada": "2026-27"}
+    # local: a favor vs lo que generan los locales, en contra vs lo que generan los visitantes; visitante al revés
+    assert (xg["local"]["liga_favor"], xg["local"]["liga_contra"]) == (2.0, 1.0)
+    assert (xg["visitante"]["liga_favor"], xg["visitante"]["liga_contra"]) == (1.0, 2.0)
+
+
+def test_media_liga_xg_pocos_partidos_usa_todo(tmp_path):
+    filas = [("2026-27", "01/11/2026", "A", "B", 2.0, 1.0), ("2025-26", "01/03/2026", "A", "B", 1.0, 2.0)]
+    pd.DataFrame(filas, columns=XG6).to_csv(tmp_path / "xg_laliga.csv", index=False)
+    liga = kuota.xg_reciente("laliga", "A", "B", carpeta=str(tmp_path))["liga"]
+    assert liga == {"casa": 1.5, "fuera": 1.5, "partidos": 2, "temporada": None}

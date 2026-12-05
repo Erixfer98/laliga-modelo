@@ -198,9 +198,32 @@ def xg_reciente(liga: str, local: str, visitante: str, n: int = 5, carpeta: str 
     df = _xg_csv(ruta, (st.st_mtime_ns, st.st_size))
     casa = df[df.equipo_local_txt == local].head(n)
     fuera = df[df.equipo_visitante_txt == visitante].head(n)
-    return {"n": n, "fuente": "FotMob",
-            "local": {"favor": _media_cv(casa.xg_local_val), "contra": _media_cv(casa.xg_visitante_val)},
-            "visitante": {"favor": _media_cv(fuera.xg_visitante_val), "contra": _media_cv(fuera.xg_local_val)}}
+    liga_xg = media_liga_xg(df)
+    return {"n": n, "fuente": "FotMob", "liga": liga_xg,
+            "local": {"favor": _media_cv(casa.xg_local_val), "contra": _media_cv(casa.xg_visitante_val),
+                      "liga_favor": liga_xg["casa"], "liga_contra": liga_xg["fuera"]},
+            "visitante": {"favor": _media_cv(fuera.xg_visitante_val), "contra": _media_cv(fuera.xg_local_val),
+                          "liga_favor": liga_xg["fuera"], "liga_contra": liga_xg["casa"]}}
+
+
+MIN_PARTIDOS_LIGA_XG = 30   # al arrancar la temporada hay pocos partidos: se usan también los de la anterior
+
+
+def media_liga_xg(df: pd.DataFrame) -> dict:
+    """Punto de comparación del xG: promedio de la liga en la temporada actual (la del partido más reciente).
+    casa = xG medio de los locales (lo que genera un local y lo que concede un visitante);
+    fuera = xG medio de los visitantes (lo que genera un visitante y lo que concede un local)."""
+    d = df.dropna(subset=["xg_local_val", "xg_visitante_val"])
+    if d.empty:
+        return {"casa": None, "fuera": None, "partidos": 0, "temporada": None}
+    temporada = d.temporada_txt.iloc[0]                     # df viene ordenado por fecha, más reciente primero
+    actual = d[d.temporada_txt == temporada]
+    if len(actual) >= MIN_PARTIDOS_LIGA_XG:
+        d = actual
+    else:
+        temporada = None                                    # pocos partidos: todas las temporadas del archivo
+    return {"casa": round(float(d.xg_local_val.mean()), 2), "fuera": round(float(d.xg_visitante_val.mean()), 2),
+            "partidos": int(len(d)), "temporada": temporada}
 
 
 def historial_json(h: pd.DataFrame) -> list:
@@ -855,7 +878,7 @@ DICCIONARIO = [
     ("Banca", "Kelly", "Maximiza el crecimiento logarítmico de la distribución de retornos, incluyendo devoluciones. Se usa el mínimo Kelly de los escenarios heurísticos calculados. Si falta distribución conjunta, hay duplicados o incompatibilidad, no se recomienda stake. Partidos distintos suponen independencia no validada."),
     ("Banca", "½, ¼, ⅛ Kelly", "La mitad, un cuarto y un octavo del Kelly completo. Para parlays usa ¼ o ⅛: menos crecimiento pero mucha menos probabilidad de quebrar."),
     ("Banca", "Patas no independientes", "Dos patas del mismo partido (ej. gana Madrid + over 2.5) están relacionadas; multiplicar sus probabilidades da un número inexacto."),
-    ("Datos", "xG", "Goles esperados de FotMob (La Liga, Premier, Serie A, Bundesliga, Ligue 1 y Champions), en la métrica Goles. A favor = el xG que generó el equipo; en contra = el que le generaron. Local: sus últimos 5 en casa; visitante: sus últimos 5 fuera. CV = desviación ÷ promedio (con 3 partidos o más)."),
+    ("Datos", "xG", "Goles esperados de FotMob (La Liga, Premier, Serie A, Bundesliga, Ligue 1 y Champions), en la métrica Goles. A favor = el xG que generó el equipo; en contra = el que le generaron. Local: sus últimos 5 en casa; visitante: sus últimos 5 fuera. CV = desviación ÷ promedio (con 3 partidos o más). Liga = promedio de la liga en la temporada actual para el mismo lado: el xG a favor del local se compara con lo que generan los locales de la liga y su xG en contra con lo que generan los visitantes (al revés para el visitante). Verde = mejor que la liga (genera más o le generan menos); rojo = peor."),
     ("Datos", "Fuente", "football-data.co.uk para las 5 ligas europeas; ESPN para Liga MX, Champions League, Europa League, Brasileirão, MLS y Nations League. Se descarga todos los días a las 6:00 am (Guatemala) por GitHub Actions."),
     ("Datos", "Columnas _val", "goles, goles 1er/2do tiempo, tiros, tiros a puerta, corners, faltas, amarillas y rojas, cada una para local y visitante."),
     ("Datos", "Jornada", "Estimada: partido n-ésimo de cada equipo en la temporada. Un aplazado se cuenta cuando se jugó."),

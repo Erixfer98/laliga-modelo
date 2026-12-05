@@ -225,30 +225,45 @@ function TarjetaXG({ d }: { d: Compacto }) {
     { nombre: d.visitante, x: xg.visitante, donde: "fuera" },
   ];
   const celdas = (f: Forma) => [String(f.n), f.media == null ? "—" : num(f.media, 2), f.cv == null ? "—" : num(f.cv, 2)];
+  // Avg. en verde si es mejor que la liga (a favor: genera más · en contra: le generan menos), en rojo si es peor
+  const color = (f: Forma, liga: number | null | undefined, masEsMejor: boolean) => {
+    if (f.media == null || liga == null || f.media === liga) return "text-txt";
+    return (f.media > liga) === masEsMejor ? "text-ok" : "text-bad";
+  };
+  const temporada = xg.liga?.temporada ? `temporada ${xg.liga.temporada}` : "todas las temporadas";
   return (
     <div className="grid grid-cols-2 gap-2" data-testid="xg">
       {lados.map(({ nombre, x, donde }) => (
         <div
           key={nombre}
           className="rounded-xl bg-card border border-line2 px-2 py-2.5 min-w-0"
-          title={`Últimos ${xg.n} partidos ${donde} · xG de ${xg.fuente}`}
+          title={`Últimos ${xg.n} partidos ${donde} · Liga = promedio ${donde} de la liga (${temporada}) · xG de ${xg.fuente}`}
         >
           <div className="text-[11px] font-semibold text-mut truncate text-center">
             xG {nombre} <span className="font-normal text-mut2">({donde})</span>
           </div>
-          <div className="grid grid-cols-[auto_1fr_1fr_1fr] gap-x-1 mt-1.5 text-[10px] leading-4 text-center">
+          <div className="grid grid-cols-[auto_0.6fr_1fr_1fr_1fr] gap-x-0.5 mt-1.5 text-[10px] leading-4 text-center">
             <span />
-            {["Últ.", "Avg.", "CV"].map((t) => (
+            {["Últ.", "Avg.", "Liga", "CV"].map((t) => (
               <span key={t} className="text-mut2">{t}</span>
             ))}
-            {([["A favor", x.favor], ["En contra", x.contra]] as const).map(([t, f]) => (
-              <Fragment key={t}>
-                <span className="text-mut2 text-left">{t}</span>
-                {celdas(f).map((v, i) => (
-                  <span key={i} className="num text-[11px] text-txt">{v}</span>
-                ))}
-              </Fragment>
-            ))}
+            {(
+              [
+                ["A favor", x.favor, x.liga_favor, true],
+                ["En contra", x.contra, x.liga_contra, false],
+              ] as const
+            ).map(([t, f, liga, masEsMejor]) => {
+              const [ult, avg, cv] = celdas(f);
+              return (
+                <Fragment key={t}>
+                  <span className="text-mut2 text-left whitespace-nowrap">{t}</span>
+                  <span className="num text-[11px] text-txt">{ult}</span>
+                  <span className={`num text-[11px] font-semibold ${color(f, liga, masEsMejor)}`}>{avg}</span>
+                  <span className="num text-[11px] text-mut">{liga == null ? "—" : num(liga, 2)}</span>
+                  <span className="num text-[11px] text-txt">{cv}</span>
+                </Fragment>
+              );
+            })}
           </div>
         </div>
       ))}

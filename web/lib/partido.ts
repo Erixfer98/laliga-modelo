@@ -24,8 +24,9 @@ export type MercadoCorto = {
   seleccion: Seleccion;
 };
 export type Forma = { media: number | null; mediana: number | null; cv: number | null; n: number; limite: number | null; estado: "regular" | "irregular" | null };
-export type XGEquipo = { favor: Forma; contra: Forma };
-export type XG = { n: number; fuente: string; local: XGEquipo; visitante: XGEquipo };
+export type XGEquipo = { favor: Forma; contra: Forma; liga_favor?: number | null; liga_contra?: number | null };
+export type XGLiga = { casa: number | null; fuera: number | null; partidos: number; temporada: string | null };
+export type XG = { n: number; fuente: string; liga?: XGLiga; local: XGEquipo; visitante: XGEquipo };
 export type Compacto = {
   liga: string;
   nombre_liga: string;
