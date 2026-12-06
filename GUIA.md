@@ -17,6 +17,8 @@ Archivos del paquete (todos van en la raíz del repositorio):
 | `app.py` | Web app (Streamlit): solo pantalla, llama a `kuota.py` |
 | `api.py` | La misma información en JSON (FastAPI) para la web app nueva. `pip install fastapi uvicorn` y `uvicorn api:app --reload` → http://localhost:8000/docs |
 | `web/` | La web app nueva (Next.js + Tailwind): solo pantalla, le pide todo a `api.py`. Cómo correrla y publicarla: `web/README.md` |
+| `nba_datos.py` | NBA desde ESPN (scoreboard por día, incremental) → `datos/nba.csv`: puntos (con prórroga), 1ª mitad, 1er cuarto, triples, rebotes y asistencias. Temporadas 2025-26 y 2026-27. Lo corre el Action a diario |
+| `nba.py` | NBA solo descriptivos (sin modelo): promedios, últimos N partidos, cara a cara y tabla. La API lo sirve en `/nba` y la web en `/nba` |
 | `logos.py` | Escudos y logos de liga desde ESPN → `datos/logos.json` (lo corre el Action a diario) |
 | `render.yaml` | Receta para publicar la API en Render (New → Blueprint) |
 | `requirements.txt` | Librerías que necesita la app |

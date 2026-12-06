@@ -84,7 +84,7 @@ export function LigaLogo({
     return (
       <img
         src={url}
-        alt={LIGAS[liga] ?? liga}
+        alt={LIGAS[liga] ?? liga.toUpperCase()}
         width={size}
         height={size}
         className={`shrink-0 object-contain ${className}`}
@@ -105,6 +105,7 @@ export function LigaLogo({
     brasileirao: "BR",
     mls: "US",
     nations: "NL",
+    nba: "NBA",
   };
   return (
     <span

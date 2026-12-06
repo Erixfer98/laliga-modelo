@@ -15,7 +15,10 @@ Rutas:
                                                 modo=compacto: solo lo que usa la pantalla de partido (λ, prob, cuota justa, X/N)
   POST /boleto   {"patas": [...], "banca": 1000} resumen del boleto + stake Kelly (conjunto y por pata)
   GET  /diccionario                             terminos                                     (?q=kelly)
-  GET  /logos                                   escudos y logos de ligas (datos/logos.json, lo genera logos.py)
+  GET  /logos                                   escudos y logos de ligas (datos/logos.json, lo genera logos.py) + logos NBA
+  GET  /nba                                     NBA (solo descriptivos): medias de liga y tabla de la temporada actual
+  GET  /nba/partido                             NBA: promedios, últimos N partidos por métrica y cara a cara
+                                                ?local=..&visitante=..&n=10&filtro=Todos   (filtro: Todos | Casa / fuera)
 Pendiente (necesitan claves): login de usuarios, registro de uso y el analista IA. Hoy siguen en app.py.
 """
 
@@ -40,6 +43,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 import kuota
+import nba
 
 
 def _precargar():
@@ -227,4 +231,38 @@ def diccionario(q: str = ""):
 def logos():
     """Escudos por liga y equipo. Si no existe datos/logos.json (aun no corriste logos.py) devuelve vacio y la web muestra iniciales."""
     ruta = f"{kuota.CARPETA_DATOS}/logos.json"
-    return json.load(open(ruta)) if os.path.exists(ruta) else {"ligas": {}, "equipos": {}}
+    out = json.load(open(ruta)) if os.path.exists(ruta) else {"ligas": {}, "equipos": {}}
+    if nba.disponible():
+        out["ligas"]["nba"] = {"nombre": "NBA", "logo": nba.LOGO_LIGA}
+        out["equipos"]["nba"] = nba.logos(datos_nba())
+    return out
+
+
+# ---------------------------------------------------------------- NBA (solo descriptivos, sin modelo)
+_nba = {}
+
+
+def datos_nba():
+    """datos/nba.csv en memoria; se recarga solo cuando cambia el archivo."""
+    if not nba.disponible():
+        raise HTTPException(404, "sin datos de NBA (corre nba_datos.py)")
+    with _datos_lock:
+        st = os.stat(nba.RUTA)
+        firma = (nba.RUTA, st.st_mtime_ns, st.st_size)
+        if _nba.get("firma") != firma:
+            _nba.update(firma=firma, df=nba.cargar())
+        return _nba["df"]
+
+
+@app.get("/nba")
+def nba_liga():
+    return kuota.a_json(nba.vista_liga(datos_nba()))
+
+
+@app.get("/nba/partido")
+def nba_partido(local: str, visitante: str, n: int = 10, filtro: str = "Todos"):
+    df = datos_nba()
+    for e in (local, visitante):
+        if e not in nba.equipos(df):
+            raise HTTPException(404, f"equipo desconocido en NBA: {e}")
+    return kuota.a_json(nba.vista_partido(df, local, visitante, n, filtro))

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LIGAS } from "@/lib/api";
 import { useStore } from "@/lib/store";
@@ -36,7 +36,7 @@ const LINKS = [
 ];
 const EN_MAS = ["/mas", "/liga", "/tabla", "/cara", "/diccionario"];
 const activo = (href: string, path: string) =>
-  href === "/mas" ? EN_MAS.includes(path) : path === href;
+  href === "/mas" ? EN_MAS.includes(path) : href === "/" ? path === "/" || path === "/nba" : path === href;
 export function Apariencia() {
   const [theme, setTheme] = useState("system");
   useEffect(() => {
@@ -81,7 +81,9 @@ export function Apariencia() {
 }
 export function Header() {
   const path = usePathname();
+  const router = useRouter();
   const { liga, setLiga, boleto } = useStore();
+  const enNba = path === "/nba";
   return (
     <header className="sticky top-0 z-40 bg-card border-b border-line2">
       <div className="max-w-[1200px] mx-auto px-4 lg:px-6 h-14 flex items-center gap-8">
@@ -109,7 +111,7 @@ export function Header() {
           ))}
         </nav>
       </div>
-      {["/", "/cara", "/tabla", "/liga"].includes(path) && (
+      {["/", "/cara", "/tabla", "/liga", "/nba"].includes(path) && (
         <div className="border-t border-line2">
           <div
             role="group"
@@ -120,14 +122,25 @@ export function Header() {
               <button
                 key={k}
                 aria-label={name}
-                aria-pressed={liga === k}
-                onClick={() => setLiga(k)}
-                className={`flex items-center gap-2 shrink-0 min-h-11 text-xs font-bold border-b-2 ${liga === k ? "border-acc text-txt" : "border-transparent text-mut"}`}
+                aria-pressed={!enNba && liga === k}
+                onClick={() => {
+                  setLiga(k);
+                  if (enNba) router.push("/");
+                }}
+                className={`flex items-center gap-2 shrink-0 min-h-11 text-xs font-bold border-b-2 ${!enNba && liga === k ? "border-acc text-txt" : "border-transparent text-mut"}`}
               >
                 <LigaLogo liga={k} size={22} />
                 {name}
               </button>
             ))}
+            <Link
+              href="/nba"
+              aria-current={enNba ? "page" : undefined}
+              className={`flex items-center gap-2 shrink-0 min-h-11 text-xs font-bold border-b-2 ${enNba ? "border-acc text-txt" : "border-transparent text-mut"}`}
+            >
+              <LigaLogo liga="nba" size={22} />
+              NBA
+            </Link>
           </div>
         </div>
       )}
