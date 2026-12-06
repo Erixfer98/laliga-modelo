@@ -1,5 +1,5 @@
 {
- "fecha": "06/12/2026 00:42 UTC",
+ "fecha": "06/12/2026 19:55 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -74,11 +74,11 @@
    "ok": true
   },
   "ligamx": {
-   "partidos": 330,
-   "ultimo": "03/12/2026",
+   "partidos": 331,
+   "ultimo": "05/12/2026",
    "temporadas": {
     "Clausura 2026": 167,
-    "Apertura 2026": 163
+    "Apertura 2026": 164
    },
    "equipos": 19,
    "vacias": 0,
@@ -102,11 +102,11 @@
    "ok": true
   },
   "mls": {
-   "partidos": 1062,
-   "ultimo": "02/12/2026",
+   "partidos": 1064,
+   "ultimo": "06/12/2026",
    "temporadas": {
     "2025": 533,
-    "2026": 529
+    "2026": 531
    },
    "equipos": 30,
    "vacias": 0,
