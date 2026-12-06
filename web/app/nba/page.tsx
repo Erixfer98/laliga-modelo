@@ -109,7 +109,8 @@ export default function NBA() {
         ))}
       </div>
       <div className="flex items-center gap-2">
-        <Segmento label="Partidos recientes" opciones={NS.map((x) => ({ v: x, t: `Últ. ${x}` }))} valor={sel.n} onChange={(n) => setSel({ n })} />
+        <span className="text-xs text-mut font-semibold">Últimos</span>
+        <Segmento label="Partidos recientes" opciones={NS.map((x) => ({ v: x, t: String(x) }))} valor={sel.n} onChange={(n) => setSel({ n })} />
         <span className="flex-1" />
         <Segmento label="Condición" opciones={FILTROS.map((f) => ({ v: f, t: f }))} valor={sel.filtro} onChange={(filtro) => setSel({ filtro })} />
       </div>
@@ -201,16 +202,16 @@ function Lineas({ d, met }: { d: VistaNba; met: string }) {
   const pl = d.local.metricas[met].partidos;
   const pv = d.visitante.metricas[met].partidos;
   const filas = [
-    { titulo: `Total del partido · más de`, linea: total, set: setTotal, l: sobre(pl, "total", total), v: sobre(pv, "total", total) },
-    { titulo: `${apodo(d.local.nombre)} · más de`, linea: eqL, set: setEqL, l: sobre(pl, "favor", eqL), v: null },
-    { titulo: `${apodo(d.visitante.nombre)} · más de`, linea: eqV, set: setEqV, l: null, v: sobre(pv, "favor", eqV) },
+    { titulo: "Total partido", linea: total, set: setTotal, l: sobre(pl, "total", total), v: sobre(pv, "total", total) },
+    { titulo: apodo(d.local.nombre), linea: eqL, set: setEqL, l: sobre(pl, "favor", eqL), v: null },
+    { titulo: apodo(d.visitante.nombre), linea: eqV, set: setEqV, l: null, v: sobre(pv, "favor", eqV) },
   ];
   const G = "grid grid-cols-[minmax(0,1fr)_7.2rem_3rem_3rem] gap-1.5 items-center";
   return (
-    <Card titulo="¿Se pasó la línea?" desc={`En cuántos de sus últimos ${d.n} partidos se pasó cada línea. La línea arranca en la media de la liga; muévela con − y + o escríbela. Verde = 80 % o más, rojo = 20 % o menos.`}>
+    <Card titulo="¿Se pasó la línea?" desc={`En cuántos de sus últimos ${d.n} partidos hubo más que la línea. Total partido = suma de los dos equipos; con el nombre de un equipo = solo lo suyo. La línea arranca en la media de la liga; muévela con − y + o escríbela. Verde = 80 % o más, rojo = 20 % o menos.`}>
       <div className={`${G} text-[11px] text-mut pb-1 border-b border-line2`}>
         <span>Mercado</span>
-        <span className="text-center">Línea</span>
+        <span className="text-center">Más de</span>
         <span className="flex justify-end"><Crest liga="nba" equipo={d.local.nombre} size={18} lado="l" /></span>
         <span className="flex justify-end"><Crest liga="nba" equipo={d.visitante.nombre} size={18} lado="v" /></span>
       </div>
@@ -305,12 +306,12 @@ function CaraACara({ d, met }: { d: VistaNba; met: string }) {
 }
 
 function Tabla({ t }: { t: VistaLiga }) {
-  const G = "grid grid-cols-[1.4rem_minmax(0,1fr)_3.2rem_2.8rem_2.9rem_2.9rem_2.9rem] gap-1 items-center";
+  const G = "grid grid-cols-[1.3rem_minmax(0,1fr)_3rem_2.8rem_2.8rem_2.9rem] gap-1 items-center";
   return (
     <details className="rounded-card bg-card border border-line2 p-4">
       <summary className="font-bold cursor-pointer min-h-11 flex items-center">Tabla {t.temporada} · {t.partidos} partidos</summary>
       <div className={`${G} text-[11px] text-mut pb-1 border-b border-line2 mt-2`}>
-        <span>#</span><span>Equipo</span><span className="text-right">G-P</span><span className="text-right">%</span>
+        <span>#</span><span>Equipo</span><span className="text-right">G-P</span>
         <span className="text-right">PF</span><span className="text-right">PC</span><span className="text-right">Dif</span>
       </div>
       {t.tabla.map((f, i) => (
@@ -318,7 +319,6 @@ function Tabla({ t }: { t: VistaLiga }) {
           <span className="text-xs text-mut">{i + 1}</span>
           <span className="flex items-center gap-1.5 min-w-0"><Crest liga="nba" equipo={f.equipo} size={18} /><span className="truncate">{apodo(f.equipo)}</span></span>
           <span className="text-right font-semibold">{f.G}-{f.P}</span>
-          <span className="text-right">{(f.pct * 100).toFixed(0)}</span>
           <span className="text-right">{num(f.PF, 1)}</span>
           <span className="text-right">{num(f.PC, 1)}</span>
           <span className={`text-right font-semibold ${f.dif > 0 ? "text-ok" : f.dif < 0 ? "text-bad" : ""}`}>{f.dif > 0 ? "+" : ""}{num(f.dif, 1)}</span>
@@ -334,7 +334,7 @@ function Segmento<T extends string | number>({ label, opciones, valor, onChange 
     <div role="group" aria-label={label} className="flex p-0.5 rounded-lg bg-card2">
       {opciones.map((o) => (
         <button key={String(o.v)} type="button" aria-pressed={o.v === valor} onClick={() => onChange(o.v)}
-          className={`min-h-9 px-2.5 rounded-md text-xs font-bold ${o.v === valor ? "bg-card text-txt shadow-sm" : "text-mut"}`}>
+          className={`min-h-9 px-2.5 rounded-md text-xs font-bold whitespace-nowrap ${o.v === valor ? "bg-card text-txt shadow-sm" : "text-mut"}`}>
           {o.t}
         </button>
       ))}

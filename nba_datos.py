@@ -5,7 +5,8 @@ Qué guarda por partido (local y visitante): puntos finales (con prórroga, como
 1ª mitad y del 1er cuarto, triples anotados, rebotes y asistencias. Más fecha y hora de Nueva York,
 temporada ("2026-27"), fase (Regular / Play-in / Playoffs), si hubo prórroga y la URL del logo de cada equipo.
 
-Temporadas: 2025-26 y 2026-27 (desde el 1/10/2025). Fuera pretemporada y Juego de Estrellas.
+Temporadas: 2025-26 y 2026-27 (desde el 1/10/2025). Fuera pretemporada y Juego de Estrellas (ESPN lo marca a veces
+como temporada regular: se filtra por id de equipo, las 30 franquicias tienen id 1-30).
 Incremental: si datos/nba.csv existe, solo vuelve a pedir desde el último partido menos DIAS_REPASO días.
 --completo lo rehace todo.
 
@@ -93,8 +94,8 @@ def fila(ev: dict):
     if fase is None or set(equipos) != {"home", "away"}:
         return None
     h, a = equipos["home"], equipos["away"]
-    if any("all-star" in (c.get("team", {}).get("displayName", "")).lower() for c in (h, a)):
-        return None
+    if not all(str(c.get("team", {}).get("id", "")).isdigit() and 1 <= int(c["team"]["id"]) <= 30 for c in (h, a)):
+        return None                    # solo las 30 franquicias: fuera Juego de Estrellas (Team Stars, World…) y exhibiciones
     inicio = dt.datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(TZ)
     r = {"match_id": str(ev["id"]), "fecha_dt": inicio.date().isoformat(), "hora_local_txt": inicio.strftime("%H:%M"),
          "temporada_txt": temporada(ev["season"]["year"]), "fase_txt": fase,
@@ -147,6 +148,9 @@ def actualizar(completo: bool = False, salida: str = SALIDA, hoy: dt.date = None
         if c.endswith("_val") or c.endswith("_flag"):
             df[c] = pd.to_numeric(df[c], errors="coerce").astype("Int64")
     df = df[COLUMNAS].reset_index(drop=True)
+    n_eq = len(set(df.equipo_local_txt) | set(df.equipo_visitante_txt))
+    if n_eq != 30:
+        print(f"AVISO: {n_eq} equipos en datos/nba.csv (se esperaban 30)")
     malos = df[(df.puntos_local_val < df.puntos_1t_local_val) | (df.puntos_visitante_val < df.puntos_1t_visitante_val)]
     for _, m in malos.iterrows():
         print("AVISO: puntos finales menores que la 1ª mitad", m.match_id, m.equipo_local_txt, "vs", m.equipo_visitante_txt)

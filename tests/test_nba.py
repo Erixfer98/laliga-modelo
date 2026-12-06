@@ -13,7 +13,7 @@ EQUIPOS = ["Boston Celtics", "Los Angeles Lakers", "Denver Nuggets", "Miami Heat
 
 def evento(eid, fecha_utc, local, visitante, ql, qv, tipo=2, anio=2027, stats=True, completo=True):
     def comp(nombre, q, lado):
-        c = {"homeAway": lado, "team": {"id": nombre[:3], "displayName": nombre, "logo": f"https://logo/{nombre[:3]}.png"},
+        c = {"homeAway": lado, "team": {"id": str(EQUIPOS.index(nombre) + 1) if nombre in EQUIPOS else "99", "displayName": nombre, "logo": f"https://logo/{nombre[:3]}.png"},
              "score": str(sum(q)), "linescores": [{"value": x} for x in q]}
         if stats:
             c["statistics"] = [{"name": "threePointFieldGoalsMade", "displayValue": "12"},
@@ -38,14 +38,15 @@ def test_fila_prorroga_y_descartes():
     assert f["prorroga_flag"] == 1 and f["puntos_local_val"] == 110          # el total incluye la prórroga
     assert nba_datos.fila(evento("3", "2026-10-10T00:30Z", "A", "B", [1] * 4, [1] * 4, tipo=1)) is None   # pretemporada
     assert nba_datos.fila(evento("4", "2027-02-15T00:30Z", "Team LeBron", "Team Giannis", [1] * 4, [1] * 4, tipo=4)) is None
+    assert nba_datos.fila(evento("7", "2026-02-15T00:30Z", "Team Stars", "World", [10] * 4, [9] * 4)) is None   # All-Star como "Regular"
     assert nba_datos.fila(evento("5", "2026-11-03T00:30Z", "A", "B", [1] * 4, [1] * 4, completo=False)) is None
 
 
 def test_fila_usa_el_summary_si_faltan_stats(monkeypatch):
     box = {"boxscore": {"teams": [
-        {"team": {"id": "Bos"}, "statistics": [{"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "15-40"},
+        {"team": {"id": "1"}, "statistics": [{"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "15-40"},
                                                {"name": "totalRebounds", "displayValue": "50"}, {"name": "assists", "displayValue": "30"}]},
-        {"team": {"id": "Mia"}, "statistics": [{"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "9-30"},
+        {"team": {"id": "4"}, "statistics": [{"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "9-30"},
                                                {"name": "totalRebounds", "displayValue": "40"}, {"name": "assists", "displayValue": "20"}]}]}}
     monkeypatch.setattr(nba_datos, "get", lambda url, **p: box)
     f = nba_datos.fila(evento("6", "2026-11-03T00:30Z", "Boston Celtics", "Miami Heat", [25] * 4, [24] * 4, stats=False))
