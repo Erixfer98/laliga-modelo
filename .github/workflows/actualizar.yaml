@@ -30,6 +30,8 @@ jobs:
           python fotmob.py || echo "xG: FotMob no respondio; se queda el ultimo xG"
       - run: |
           python logos.py || echo "logos: sin cambios (ESPN no respondio)"
+      - run: |
+          python nba_datos.py || echo "NBA: ESPN no respondio; se queda la ultima base"
       - name: Publicar datos validados
         run: |
           git config user.name "github-actions"
