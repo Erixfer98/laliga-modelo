@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/liga", nombre: "Resumen de la liga", desc: "Medias por mercado y pulso de los equipos" },
   { href: "/tabla", nombre: "Tabla de posiciones", desc: "Temporada actual y anteriores" },
   { href: "/cara", nombre: "Cara a cara completo", desc: "Todas las métricas de cada enfrentamiento" },
+  { href: "/nba", nombre: "NBA", desc: "Promedios, líneas y cara a cara (solo descriptivos)" },
   { href: "/diccionario", nombre: "Glosario", desc: "Qué significa cada término" },
 ];
 
