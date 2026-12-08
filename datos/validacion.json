@@ -1,5 +1,5 @@
 {
- "fecha": "08/12/2026 01:20 UTC",
+ "fecha": "08/12/2026 23:09 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -30,19 +30,17 @@
    "ok": true
   },
   "champions": {
-   "partidos": 276,
-   "ultimo": "25/11/2026",
+   "partidos": 285,
+   "ultimo": "08/12/2026",
    "temporadas": {
     "2025-26": 186,
-    "2026-27": 90
+    "2026-27": 99
    },
    "equipos": 54,
    "vacias": 0,
    "duplicados": 0,
    "errores": [],
-   "avisos": [
-    "ultimo partido hace 13 dias (25/11/2026); revisar si la fuente dejo de actualizar"
-   ],
+   "avisos": [],
    "ok": true
   },
   "europa": {
