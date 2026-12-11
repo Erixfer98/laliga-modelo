@@ -1,5 +1,5 @@
 {
- "fecha": "10/12/2026 02:27 UTC",
+ "fecha": "11/12/2026 05:22 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -44,19 +44,17 @@
    "ok": true
   },
   "europa": {
-   "partidos": 274,
-   "ultimo": "26/11/2026",
+   "partidos": 292,
+   "ultimo": "10/12/2026",
    "temporadas": {
     "2025-26": 184,
-    "2026-27": 90
+    "2026-27": 108
    },
    "equipos": 64,
    "vacias": 0,
    "duplicados": 0,
    "errores": [],
-   "avisos": [
-    "ultimo partido hace 14 dias (26/11/2026); revisar si la fuente dejo de actualizar"
-   ],
+   "avisos": [],
    "ok": true
   },
   "laliga": {
@@ -74,11 +72,11 @@
    "ok": true
   },
   "ligamx": {
-   "partidos": 332,
-   "ultimo": "06/12/2026",
+   "partidos": 333,
+   "ultimo": "10/12/2026",
    "temporadas": {
     "Clausura 2026": 167,
-    "Apertura 2026": 165
+    "Apertura 2026": 166
    },
    "equipos": 19,
    "vacias": 0,
@@ -128,7 +126,7 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 23 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 24 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
