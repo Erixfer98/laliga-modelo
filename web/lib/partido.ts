@@ -22,6 +22,17 @@ export type MercadoCorto = {
   tag: string;
   ventaja?: "probada" | "sin ventaja" | "sin probar";
   seleccion: Seleccion;
+  /** Solo goles en ligas con xG: misma regla del mercado con la matriz del modelo xG. */
+  prob_xg?: number;
+  justa_xg?: number | null;
+};
+/** Mismo Poisson + Dixon-Coles de goles, con xG como input en vez de goles (kuota.modelo_xg). */
+export type ModeloXG = {
+  lambda_local: number;
+  lambda_visitante: number;
+  medias_liga: { local: number; visitante: number; total: number };
+  partidos: number;
+  marcadores: Marcadores;
 };
 export type Forma = { media: number | null; mediana: number | null; cv: number | null; n: number; limite: number | null; estado: "regular" | "irregular" | null };
 export type XGEquipo = { favor: Forma; contra: Forma; liga_favor?: number | null; liga_contra?: number | null };
@@ -47,6 +58,8 @@ export type Compacto = {
   filtro: string;
   /** Solo métricas de goles: marcadores exactos 0–6 (filas local, columnas visitante). */
   marcadores?: Marcadores | null;
+  /** Solo goles en ligas con xG (FotMob). */
+  modelo_xg?: ModeloXG | null;
   mercados: MercadoCorto[];
   data_version: string;
 };

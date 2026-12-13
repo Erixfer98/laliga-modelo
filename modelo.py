@@ -60,7 +60,7 @@ def equipos(df: pd.DataFrame) -> list:
 
 
 # ------------------------------------------------------------------ fuerzas
-def fuerzas(df: pd.DataFrame, metrica: str) -> pd.DataFrame:
+def fuerzas(df: pd.DataFrame, metrica: str, columnas: tuple = None) -> pd.DataFrame:
     """Modelo B. Por equipo, un ataque y una defensa relativos a un equipo promedio (1.00 = promedio):
       ataque  = (Σ peso × anotados + F) ÷ (Σ peso × esperados a favor + F)
       defensa = (Σ peso × recibidos + F) ÷ (Σ peso × esperados en contra + F)
@@ -70,14 +70,15 @@ def fuerzas(df: pd.DataFrame, metrica: str) -> pd.DataFrame:
     Como cada fuerza depende de las de los rivales, se calcula en VUELTAS (vuelta 1: todas las defensas = 1).
     La ventaja de local es la de la liga (prom_casa / prom_fuera). Las métricas de METRICAS_PROMEDIO usan 1.00.
     Se conservan las columnas ataque_casa / defensa_casa / ataque_fuera / defensa_fuera (iguales a ataque y defensa)
-    para que lambdas() y quienes las leen no cambien."""
-    col_l, col_v, _ = METRICAS[metrica]
+    para que lambdas() y quienes las leen no cambien.
+    columnas = (local, visitante) para cambiar solo el input con el mismo cálculo (ej. xG en vez de goles); acepta decimales."""
+    col_l, col_v = columnas or METRICAS[metrica][:2]
     d = df.dropna(subset=[col_l, col_v])
     w = d["peso"].to_numpy(dtype=float)
     vals = d[[col_l, col_v]].to_numpy(dtype=float)
     if d.empty or not np.isfinite(w).all() or (w <= 0).any():
         raise ValueError("datos o pesos insuficientes/invalidos")
-    if not np.isfinite(vals).all() or (vals < 0).any() or (vals != np.floor(vals)).any():
+    if not np.isfinite(vals).all() or (vals < 0).any() or (columnas is None and (vals != np.floor(vals)).any()):
         raise ValueError("la métrica requiere conteos enteros, finitos y no negativos")
     x, y = vals[:, 0], vals[:, 1]
     prom_casa = float(np.average(x, weights=w))     # lo que hace un local promedio

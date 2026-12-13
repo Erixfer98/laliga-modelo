@@ -10,7 +10,7 @@ import {
   type Pata,
   type VistaCara,
 } from "@/lib/api";
-import type { Compacto, Forma, MercadoCorto } from "@/lib/partido";
+import type { Compacto, Forma, Marcadores, MercadoCorto } from "@/lib/partido";
 import { identidadSeleccion } from "@/lib/selecciones";
 import { fechaCorta, num, pct, signed } from "@/lib/fmt";
 import { Crest } from "./Crest";
@@ -73,6 +73,7 @@ export function Equipos({
 // ------------------------------------------------------------------ λ
 export function Lambdas({ d }: { d: Compacto }) {
   const f = d.forma;
+  const mx = d.modelo_xg;
   const items = [
     { nombre: d.local, valor: d.lambda_local, liga: d.medias_liga.local, forma: f?.local, donde: "en casa" },
     { nombre: d.visitante, valor: d.lambda_visitante, liga: d.medias_liga.visitante, forma: f?.visitante, donde: "fuera" },
@@ -80,6 +81,7 @@ export function Lambdas({ d }: { d: Compacto }) {
   ];
   return (
     <div className="space-y-2">
+      {mx && <TituloMetodo t="λ con promedios de goles" />}
       <div className="grid grid-cols-3 gap-2" data-testid="lambdas">
         {items.map((x) => (
           <div key={x.nombre} className="rounded-xl bg-card border border-line2 px-1.5 py-3 text-center min-w-0">
@@ -126,15 +128,46 @@ export function Lambdas({ d }: { d: Compacto }) {
           </div>
         ))}
       </div>
+      {mx && (
+        <>
+          <TituloMetodo t="λ con xG" />
+          <div className="grid grid-cols-3 gap-2" data-testid="lambdas-xg">
+            {[
+              { nombre: d.local, valor: mx.lambda_local, liga: mx.medias_liga.local },
+              { nombre: d.visitante, valor: mx.lambda_visitante, liga: mx.medias_liga.visitante },
+              { nombre: "Total", valor: mx.lambda_local + mx.lambda_visitante, liga: mx.medias_liga.total },
+            ].map((x) => (
+              <div key={x.nombre} className="rounded-xl bg-card border border-line2 px-1.5 py-3 text-center min-w-0">
+                <div className="text-[11px] font-semibold text-mut truncate">λ {x.nombre}</div>
+                <div className="num text-2xl mt-1">{num(x.valor, 2)}</div>
+                <div className="text-[11px] text-mut2 mt-1">liga xG {num(x.liga, 2)}</div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
       {d.xg && <TarjetaXG d={d} />}
     </div>
   );
 }
 
+function TituloMetodo({ t }: { t: string }) {
+  return <h2 className="text-xs font-extrabold text-mut uppercase tracking-wide pt-1">{t}</h2>;
+}
+
 // ------------------------------------------------------------------ matriz de marcadores (solo goles)
 export function MatrizMarcadores({ d }: { d: Compacto }) {
-  const mc = d.marcadores;
-  if (!mc) return null;
+  if (!d.marcadores) return null;
+  if (!d.modelo_xg) return <Matriz d={d} mc={d.marcadores} />;
+  return (
+    <>
+      <Matriz d={d} mc={d.marcadores} metodo="con promedios" />
+      <Matriz d={d} mc={d.modelo_xg.marcadores} metodo="con xG" testid="matriz-marcadores-xg" />
+    </>
+  );
+}
+
+function Matriz({ d, mc, metodo, testid = "matriz-marcadores" }: { d: Compacto; mc: Marcadores; metodo?: string; testid?: string }) {
   const top = mc.top[0];
   const r1x2 = [
     { t: `Gana ${d.local}`, p: mc.local },
@@ -142,8 +175,8 @@ export function MatrizMarcadores({ d }: { d: Compacto }) {
     { t: `Gana ${d.visitante}`, p: mc.visitante },
   ];
   return (
-    <details open className="disclosure mt-3" data-testid="matriz-marcadores">
-      <summary>Matriz de marcadores · {metMin(d.metrica)}</summary>
+    <details open className="disclosure mt-3" data-testid={testid}>
+      <summary>Matriz de marcadores · {metMin(d.metrica)}{metodo ? ` · ${metodo}` : ""}</summary>
       <div className="disclosure-body">
         <div className="grid grid-cols-3 gap-2">
           {mc.top.map((t, i) => (
@@ -293,6 +326,8 @@ function Cumple({ x, n }: { x: number; n: number }) {
   return <span className={cls}>{n ? `${x}/${n}` : "—"}</span>;
 }
 const COLS = "grid grid-cols-[minmax(0,1fr)_3.2rem_3.2rem_2.9rem_2.9rem] gap-1 items-center";
+// Con modelo xG: una columna más (Prob · xG · Justa · X/N · X/N)
+const COLS_XG = "grid grid-cols-[minmax(0,1fr)_2.6rem_2.6rem_2.8rem_2.5rem_2.5rem] gap-1 items-center";
 
 export function TablaMercados({
   d,
@@ -306,6 +341,8 @@ export function TablaMercados({
   const orden = ["Total", d.local, d.visitante, "Resultado", "Mayor número"].filter((g) =>
     d.grupos.includes(g),
   );
+  const conXG = !!d.modelo_xg;
+  const cols = conXG ? COLS_XG : COLS;
   return (
     <div className="space-y-4">
       {orden.map((g) => {
@@ -317,9 +354,10 @@ export function TablaMercados({
               <h2 className="text-sm font-extrabold">{tituloGrupo(g, d)}</h2>
               {sinVentaja && <SinVentaja />}
             </div>
-            <div className={`${COLS} text-[11px] text-mut pb-1 border-b border-line2`}>
+            <div className={`${cols} text-[11px] text-mut pb-1 border-b border-line2`}>
               <span>Mercado</span>
-              <span className="text-right">Prob</span>
+              <span className="text-right" title="Probabilidad con λ de promedios de goles">Prob</span>
+              {conXG && <span className="text-right" title="Probabilidad con λ de xG">xG</span>}
               <span className="text-right">Justa</span>
               <span className="flex justify-end" title={d.local}>
                 <Crest liga={d.liga} equipo={d.local} size={20} lado="l" />
@@ -337,14 +375,19 @@ export function TablaMercados({
                     type="button"
                     data-testid="fila-mercado"
                     onClick={() => abrir(m)}
-                    aria-label={`${m.mercado}: ${pct(m.prob, 0)}, cuota justa ${m.justa ? num(m.justa) : "no disponible"}, ${d.local} ${m.hl} de ${m.nl}, ${d.visitante} ${m.hv} de ${m.nv}`}
-                    className={`${COLS} w-full min-h-11 text-sm text-left hover:bg-card2 -mx-1 px-1 rounded-md`}
+                    aria-label={`${m.mercado}: ${pct(m.prob, 0)}${m.prob_xg == null ? "" : `, con xG ${pct(m.prob_xg, 0)}`}, cuota justa ${m.justa ? num(m.justa) : "no disponible"}, ${d.local} ${m.hl} de ${m.nl}, ${d.visitante} ${m.hv} de ${m.nv}`}
+                    className={`${cols} w-full min-h-11 text-sm text-left hover:bg-card2 -mx-1 px-1 rounded-md`}
                   >
                     <span className="font-semibold leading-tight line-clamp-2 py-1">
                       {enBoleto.has(m.mercado) && <span className="text-acc mr-1" aria-hidden="true">●</span>}
                       {etiqueta(m)}
                     </span>
                     <span className="text-right font-extrabold">{pct(m.prob, 0)}</span>
+                    {conXG && (
+                      <span className="text-right font-extrabold text-acc" data-testid="prob-xg">
+                        {m.prob_xg == null ? "—" : pct(m.prob_xg, 0)}
+                      </span>
+                    )}
                     <span className="text-right text-mut">{m.justa ? num(m.justa) : "—"}</span>
                     <span className="text-right"><Cumple x={m.hl} n={m.nl} /></span>
                     <span className="text-right"><Cumple x={m.hv} n={m.nv} /></span>
@@ -513,6 +556,18 @@ export function HojaMercado({
           <dt className="text-xs text-mut">Cuota justa</dt>
           <dd className="num text-3xl mt-1">{m.justa ? num(m.justa) : "—"}</dd>
         </div>
+        {m.prob_xg != null && (
+          <>
+            <div className="rounded-xl bg-card border border-line2 p-3">
+              <dt className="text-xs text-mut">Probabilidad con xG</dt>
+              <dd className="num text-2xl text-acc mt-1" data-testid="probabilidad-xg">{pct(m.prob_xg, 1)}</dd>
+            </div>
+            <div className="rounded-xl bg-card border border-line2 p-3">
+              <dt className="text-xs text-mut">Cuota justa con xG</dt>
+              <dd className="num text-2xl mt-1">{m.justa_xg ? num(m.justa_xg) : "—"}</dd>
+            </div>
+          </>
+        )}
       </dl>
       <p className="text-sm mt-3">
         Últimos {d.n}{d.filtro === "Todos" ? "" : " (local en casa, visitante fuera)"}:{" "}
