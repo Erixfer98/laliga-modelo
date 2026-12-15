@@ -1,5 +1,5 @@
 {
- "fecha": "14/12/2026 03:20 UTC",
+ "fecha": "15/12/2026 09:33 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -13,16 +13,16 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 12 dias (02/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 13 dias (02/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "bundesliga": {
-   "partidos": 414,
-   "ultimo": "06/12/2026",
+   "partidos": 423,
+   "ultimo": "13/12/2026",
    "temporadas": {
     "2025-26": 306,
-    "2026-27": 108
+    "2026-27": 117
    },
    "equipos": 21,
    "vacias": 0,
@@ -60,11 +60,11 @@
    "ok": true
   },
   "laliga": {
-   "partidos": 532,
-   "ultimo": "07/12/2026",
+   "partidos": 542,
+   "ultimo": "14/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 152
+    "2026-27": 162
    },
    "equipos": 23,
    "vacias": 0,
@@ -88,11 +88,11 @@
    "ok": true
   },
   "ligue1": {
-   "partidos": 423,
-   "ultimo": "06/12/2026",
+   "partidos": 432,
+   "ultimo": "13/12/2026",
    "temporadas": {
     "2025-26": 306,
-    "2026-27": 117
+    "2026-27": 126
    },
    "equipos": 20,
    "vacias": 0,
@@ -128,16 +128,16 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 27 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 28 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "premier": {
-   "partidos": 520,
-   "ultimo": "06/12/2026",
+   "partidos": 530,
+   "ultimo": "14/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 140
+    "2026-27": 150
    },
    "equipos": 23,
    "vacias": 0,
@@ -147,11 +147,11 @@
    "ok": true
   },
   "seriea": {
-   "partidos": 520,
-   "ultimo": "07/12/2026",
+   "partidos": 530,
+   "ultimo": "14/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 140
+    "2026-27": 150
    },
    "equipos": 23,
    "vacias": 2,
