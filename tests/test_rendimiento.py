@@ -143,5 +143,5 @@ def test_compacto_trae_los_mismos_numeros_que_resumen(met):
         comparar(resumen[k], compacto[k], k)
     assert len(compacto["mercados"]) == len(resumen["mercados"])
     for completo, corto in zip(resumen["mercados"], compacto["mercados"]):
-        assert set(corto) == set(kuota.COMPACTO)
-        comparar({k: completo[k] for k in kuota.COMPACTO}, corto)
+        assert set(corto) - {"prob_xg", "justa_xg"} == set(kuota.COMPACTO)   # prob_xg: modelo con xG (solo goles)
+        comparar({k: completo[k] for k in kuota.COMPACTO}, {k: corto[k] for k in kuota.COMPACTO})

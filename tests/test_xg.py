@@ -108,7 +108,9 @@ def test_bbdd_con_xg_suma_dos_columnas_sin_tocar_las_demas(tmp_path):
     assert validar_bbdd.validar(str(tmp_path / "bbdd_laliga.csv"))["ok"]
     a = kuota.vista_partido(kuota.cargar("laliga"), "laliga", "Racing Santander", "Real Madrid", "goles", modo="compacto")
     b = kuota.vista_partido(kuota.cargar("laliga", carpeta=str(tmp_path)), "laliga", "Racing Santander", "Real Madrid", "goles", modo="compacto")
-    a.pop("xg"), b.pop("xg")
+    for v in (a, b):                     # lo del xG cambia; la λ con promedios no
+        v.pop("xg"), v.pop("modelo_xg")
+        v["mercados"] = [{k: x for k, x in m.items() if k not in ("prob_xg", "justa_xg")} for m in v["mercados"]]
     assert a == b
 
 
@@ -160,3 +162,30 @@ def test_media_liga_xg_pocos_partidos_usa_todo(tmp_path):
     pd.DataFrame(filas, columns=XG6).to_csv(tmp_path / "xg_laliga.csv", index=False)
     liga = kuota.xg_reciente("laliga", "A", "B", carpeta=str(tmp_path))["liga"]
     assert liga == {"casa": 1.5, "fuera": 1.5, "partidos": 2, "temporada": None}
+
+
+# ------------------------------------------------------------------ modelo con xG como input (λ con xG)
+def test_modelo_xg_es_el_mismo_calculo_si_el_input_es_el_gol():
+    """Mismo cálculo, solo cambia el input: si el xG fuera igual al gol, las λ y la matriz salen idénticas."""
+    import numpy as np
+    import modelo
+    df = kuota.cargar("laliga")
+    d2 = df.copy()
+    d2["xg_local_val"], d2["xg_visitante_val"] = d2.goles_local_val, d2.goles_visitante_val
+    mx = kuota.modelo_xg(d2, "Real Madrid", "Barcelona")
+    r = modelo.analizar(df, "Real Madrid", "Barcelona", "goles")
+    assert mx["lambda_local"] == r["lambda_local"] and mx["lambda_visitante"] == r["lambda_visitante"]
+    k = min(mx["matriz"].shape[0], r["matriz"].shape[0])
+    assert np.allclose(mx["matriz"][:k, :k], r["matriz"][:k, :k])
+
+
+def test_vista_compacta_trae_modelo_xg_solo_en_goles_y_ligas_con_xg():
+    df = kuota.cargar("laliga")
+    v = kuota.vista_partido(df, "laliga", "Real Madrid", "Barcelona", "goles", modo="compacto")
+    assert v["modelo_xg"]["lambda_local"] > 0 and v["modelo_xg"]["marcadores"]["k"] == 7
+    assert all(0 <= m["prob_xg"] <= 1 for m in v["mercados"])
+    assert kuota.vista_partido(df, "laliga", "Real Madrid", "Barcelona", "corners", modo="compacto")["modelo_xg"] is None
+    sin = kuota.cargar("mls")
+    e = kuota.equipos(sin)
+    v2 = kuota.vista_partido(sin, "mls", e[0], e[1], "goles", modo="compacto")
+    assert v2["modelo_xg"] is None and "prob_xg" not in v2["mercados"][0]

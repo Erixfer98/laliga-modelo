@@ -226,6 +226,35 @@ def media_liga_xg(df: pd.DataFrame) -> dict:
             "partidos": int(len(d)), "temporada": temporada}
 
 
+XG_COLS = ("xg_local_val", "xg_visitante_val")
+
+
+def modelo_xg(df: pd.DataFrame, local: str, visitante: str):
+    """Mismo Poisson + Dixon-Coles de goles (modelo.fuerzas, mismo freno, recencia y ρ); solo cambia el input:
+    xG a favor y en contra de cada partido en vez de goles. Solo partidos con xG. None si la liga no trae xG
+    o algún equipo no tiene partidos con xG."""
+    if not set(XG_COLS) <= set(df.columns) or df[list(XG_COLS)].dropna().empty:
+        return None
+    try:
+        f = mo.fuerzas(df, "goles", columnas=XG_COLS)
+        lam_l, lam_v = mo.lambdas(f, local, visitante)
+        m, _ = pr.distribucion(lam_l, lam_v, True, mo.RHO, mo.K_MAX["goles"])
+    except ValueError:
+        return None
+    pc, pf = f.attrs["prom_casa"], f.attrs["prom_fuera"]
+    return {"lambda_local": lam_l, "lambda_visitante": lam_v, "matriz": m,
+            "medias_liga": {"local": pc, "visitante": pf, "total": pc + pf},
+            "partidos": int(len(df.dropna(subset=list(XG_COLS))))}
+
+
+def prob_xg(mx: dict, regla: dict) -> dict:
+    """Probabilidad y cuota justa de un mercado (misma regla de liquidación) con la matriz del modelo xG."""
+    m = mx["matriz"]
+    win, push = pr.liquidacion(regla, m.shape[0] - 1)
+    p, pp = pr.prob_evento(m, win), pr.prob_evento(m, push)
+    return {"prob_xg": p, "justa_xg": mo.cuota_justa(p, pp)}
+
+
 def historial_json(h: pd.DataFrame) -> list:
     return h.to_dict("records")
 
@@ -746,12 +775,19 @@ def vista_partido(df: pd.DataFrame, liga: str, local: str, visitante: str, met: 
         return {"liga": liga, "nombre_liga": nombre_liga, "partido": partido, **base,
                 "n": n, "filtro": filtro, "mercados": evaluados}
     if modo == "compacto":
+        mx = modelo_xg(df, local, visitante) if met == "goles" else None
+        cortos = [{k: x[k] for k in COMPACTO} for x in evaluados]
+        if mx:
+            cortos = [{**c, **prob_xg(mx, x["regla"])} for c, x in zip(cortos, evaluados)]
         return {"liga": liga, "nombre_liga": nombre_liga, "partido": partido, "metrica": met, "local": local, "visitante": visitante,
                 "lambda_local": an["lambda_local"], "lambda_visitante": an["lambda_visitante"], "medias_liga": an["medias_liga"],
                 "forma": forma_reciente(df, local, visitante, met), "xg": xg_reciente(liga, local, visitante) if met == "goles" else None,
                 "cfg": an["cfg"], "grupos": an["grupos"], "n": n, "filtro": filtro,
                 "marcadores": marcadores(an["matriz"]) if met in GOL else None,
-                "mercados": [{k: x[k] for k in COMPACTO} for x in evaluados]}
+                "modelo_xg": None if not mx else {"lambda_local": mx["lambda_local"], "lambda_visitante": mx["lambda_visitante"],
+                                                  "medias_liga": mx["medias_liga"], "partidos": mx["partidos"],
+                                                  "marcadores": marcadores(mx["matriz"])},
+                "mercados": cortos}
     nombres = [x["mercado"] for x in evaluados]
     if sel not in nombres:
         del_grupo = [x["mercado"] for x in evaluados if x["grupo"] == grupo]
@@ -869,6 +905,7 @@ DICCIONARIO = [
     ("Validación", "↕ Equipo volátil", "Un equipo de la pata es 🔴 volátil frente a la liga (el local en casa o el visitante fuera; en Total, Resultado y Mayor número cuentan los dos): la calificación baja un nivel."),
     ("Validación", "Como jugarán", "Filtro: solo partidos del local jugando en casa y del visitante jugando fuera."),
     ("Validación", "Media / mediana / desv. est.", "Media = promedio. Mediana = valor del medio (resiste goleadas raras). Desviación estándar = qué tanto varía de partido a partido; alta = equipo irregular."),
+    ("Validación", "λ con xG", "Solo goles, en ligas con xG de FotMob. Mismo modelo que la λ con promedios (Poisson + Dixon-Coles, mismo freno, misma recencia); lo único que cambia es el input: el xG que generó y concedió cada equipo en vez de los goles. Sale su propia matriz de marcadores y una columna xG con la probabilidad de cada mercado. Cuota justa, EV del boleto, calificación y Kelly siguen saliendo de la λ con promedios."),
     ("Validación", "Tarjetas de λ: Últ. · Avg. · Med. · CV", "Debajo de cada λ: últimos 5 partidos del local en casa y del visitante fuera (el total junta los 10). Últ. = partidos usados. Avg. = promedio. Med. = mediana. CV = desviación ÷ promedio: cuánto varía de un partido a otro (desde 3 partidos). Irregular = CV arriba del corte, que es el CV típico de ese mercado en las 10 ligas; Regular = por debajo. Rojas sin etiqueta."),
     ("Validación", "Media liga", "Promedio de todos los partidos cargados. Referencia para saber si un equipo está por encima o por debajo de lo normal."),
     ("Validación", "Línea típica y % Over (Inicio)", "Línea .5 más cercana a la media de la liga de esa métrica (ej. 2.5 goles, 9.5 corners). % Over = en qué porcentaje de los partidos cargados el total superó esa línea. Sirve para saber qué tan normal es un Over antes de mirar a los equipos."),
