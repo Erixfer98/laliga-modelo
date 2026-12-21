@@ -1,5 +1,5 @@
 {
- "fecha": "20/12/2026 16:53 UTC",
+ "fecha": "21/12/2026 20:51 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -13,7 +13,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 18 dias (02/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 19 dias (02/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -43,7 +43,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 11 dias (09/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 12 dias (09/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -58,7 +58,9 @@
    "vacias": 0,
    "duplicados": 0,
    "errores": [],
-   "avisos": [],
+   "avisos": [
+    "ultimo partido hace 11 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+   ],
    "ok": true
   },
   "laliga": {
@@ -86,7 +88,9 @@
    "vacias": 0,
    "duplicados": 0,
    "errores": [],
-   "avisos": [],
+   "avisos": [
+    "ultimo partido hace 11 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+   ],
    "ok": true
   },
   "ligue1": {
@@ -130,7 +134,7 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 33 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 34 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
