@@ -1,5 +1,5 @@
 {
- "fecha": "21/12/2026 20:51 UTC",
+ "fecha": "22/12/2026 18:48 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -13,16 +13,16 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 19 dias (02/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 20 dias (02/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "bundesliga": {
-   "partidos": 423,
-   "ultimo": "13/12/2026",
+   "partidos": 432,
+   "ultimo": "20/12/2026",
    "temporadas": {
     "2025-26": 306,
-    "2026-27": 117
+    "2026-27": 126
    },
    "equipos": 21,
    "vacias": 0,
@@ -43,7 +43,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 12 dias (09/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 13 dias (09/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -59,16 +59,16 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 11 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 12 dias (10/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "laliga": {
-   "partidos": 542,
-   "ultimo": "14/12/2026",
+   "partidos": 552,
+   "ultimo": "21/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 162
+    "2026-27": 172
    },
    "equipos": 23,
    "vacias": 0,
@@ -89,7 +89,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 11 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 12 dias (10/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -134,16 +134,16 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 34 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 35 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
   "premier": {
-   "partidos": 530,
-   "ultimo": "14/12/2026",
+   "partidos": 540,
+   "ultimo": "21/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 150
+    "2026-27": 160
    },
    "equipos": 23,
    "vacias": 0,
@@ -153,11 +153,11 @@
    "ok": true
   },
   "seriea": {
-   "partidos": 530,
-   "ultimo": "14/12/2026",
+   "partidos": 540,
+   "ultimo": "20/12/2026",
    "temporadas": {
     "2025-26": 380,
-    "2026-27": 150
+    "2026-27": 160
    },
    "equipos": 23,
    "vacias": 2,
