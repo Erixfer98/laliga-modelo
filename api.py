@@ -176,7 +176,7 @@ def _partido_calculado(liga: str, local: str, visitante: str, met: str = "goles"
     if local not in kuota.equipos(c["df"]) or visitante not in kuota.equipos(c["df"]):
         raise HTTPException(404, "equipo desconocido")
     if met not in kuota.metricas_con_datos(c["df"]):
-        raise ValueError(f"{kuota.LIGAS[liga]}: la fuente no publica {kuota.NOM[met].lower()}")
+        raise ValueError(f"{kuota.LIGAS[liga]}: sin datos de {kuota.NOM[met].lower()}")
     version_modelo = (_CODIGO_ANALISIS, probabilidades.VERSION, modelo.RHO, modelo.XI, tuple(sorted(modelo.K_MAX.items())), repr(modelo.METRICAS))
     version = hashlib.sha256((c["version"] + repr(version_modelo)).encode()).hexdigest()
     if data_version is not None and data_version != version:

@@ -91,12 +91,14 @@ def resumen_liga(df: pd.DataFrame) -> dict:
 
 
 MIN_COBERTURA = 0.5   # una metrica se muestra si al menos la mitad de los partidos de la liga trae el dato
+SOLO_METRICAS = {"costarica": GOL}   # ligas limitadas a mano: Costa Rica solo goles por ahora (Erick, 23/12/2026)
 
 
 def metricas_con_datos(df: pd.DataFrame) -> list:
     """Metricas que la fuente si publica en esta liga. Goles siempre esta. Las demas no se muestran ni se modelan."""
-    return [met for met, (col_l, col_v, _) in mo.METRICAS.items()
-            if met == "goles" or df[[col_l, col_v]].notna().all(axis=1).mean() >= MIN_COBERTURA]
+    permitidas = SOLO_METRICAS.get(df.attrs.get("liga"), mo.METRICAS)
+    return [met for met, (col_l, col_v, _) in mo.METRICAS.items() if met in permitidas and
+            (met == "goles" or df[[col_l, col_v]].notna().all(axis=1).mean() >= MIN_COBERTURA)]
 
 
 def medias_por_metrica(df: pd.DataFrame) -> list:

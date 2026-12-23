@@ -58,9 +58,10 @@ def test_las_ligas_actuales_conservan_sus_9_metricas():
             assert kuota.metricas_con_datos(kuota.cargar(liga)) == list(mo.METRICAS), liga
 
 
-def test_api_con_liga_que_solo_tiene_goles(tmp_path, monkeypatch):
+@pytest.mark.parametrize("vacias", [SIN_DATOS, ()])     # aunque ESPN traiga corners, Costa Rica muestra solo goles
+def test_api_con_liga_que_solo_tiene_goles(tmp_path, monkeypatch, vacias):
     d = pd.read_csv("datos/bbdd_ligamx.csv")
-    for m in SIN_DATOS:
+    for m in vacias:
         d[list(mo.METRICAS[m][:2])] = None
     d.to_csv(tmp_path / "bbdd_costarica.csv", index=False)
     monkeypatch.setattr(kuota, "CARPETA_DATOS", str(tmp_path))
@@ -73,5 +74,5 @@ def test_api_con_liga_que_solo_tiene_goles(tmp_path, monkeypatch):
     r = c.get("/liga/costarica/partido", params={**q, "met": "goles"})
     assert r.status_code == 200 and r.json()["mercados"][0]["ventaja"] == "sin probar"
     r = c.get("/liga/costarica/partido", params={**q, "met": "corners"})
-    assert r.status_code == 422 and "no publica corners" in r.json()["detail"]
+    assert r.status_code == 422 and "sin datos de corners" in r.json()["detail"]
     api._cache.pop("costarica", None)
