@@ -39,8 +39,8 @@ export default function ResumenLiga() {
             >
               <Pills
                 label="Métrica de tendencias"
-                opciones={Object.keys(METRICAS)}
-                valor={met}
+                opciones={v.medias.map((m) => m.metrica)}
+                valor={v.tendencias.metrica}
                 onChange={setMet}
                 format={(m) => METRICA_CORTA[m]}
                 small
@@ -167,7 +167,7 @@ export default function ResumenLiga() {
                     Procedencia y calidad de los datos
                   </summary>
                   <p className="text-xs text-mut leading-relaxed">
-                    football-data.co.uk (Europa) y ESPN (Liga MX, Champions, Europa League, Brasileirão, MLS y Nations League). Temporadas:{" "}
+                    football-data.co.uk (Europa) y ESPN (Liga MX, Champions, Europa League, Brasileirão, MLS, Nations League y Costa Rica). Temporadas:{" "}
                     {v.torneos_recientes.join(", ")}. La validación estructural
                     no certifica vigencia ni completitud.
                   </p>

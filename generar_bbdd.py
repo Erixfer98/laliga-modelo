@@ -2,7 +2,7 @@
 generar_bbdd.py — regenera datos/bbdd_<liga>.xlsx + .csv (28 columnas, hojas partidos + diccionario).
   - Si existe datos/xg_<liga>.csv (lo deja fotmob.py), se agregan al final xg_local_val y xg_visitante_val (30 columnas).
   - 5 grandes ligas europeas: football-data.co.uk (se borra y reescribe todo en cada corrida).
-  - Liga MX, Champions League, Europa League, Brasileirao, MLS y Nations League: ESPN via espn.py (football-data no publica sus estadisticas). Incremental: solo
+  - Liga MX, Champions League, Europa League, Brasileirao, MLS, Nations League y Costa Rica: ESPN via espn.py (football-data no publica sus estadisticas). Incremental: solo
     pide los dias nuevos y los mezcla con el CSV existente; con --completo rehace desde el inicio configurado.
 Uso: python generar_bbdd.py                    (todas las ligas)
      python generar_bbdd.py premier            (solo una)
@@ -12,6 +12,7 @@ Uso: python generar_bbdd.py                    (todas las ligas)
      python generar_bbdd.py brasileirao --completo (Brasileirao desde la temporada 2025)
      python generar_bbdd.py mls --completo         (MLS desde la temporada 2025)
      python generar_bbdd.py nations --completo     (Nations League desde la 2024-25)
+     python generar_bbdd.py costarica --completo   (Costa Rica desde el Apertura 2025)
 """
 import os
 from datetime import datetime
@@ -96,6 +97,10 @@ LIGAS = {
     # Final Four y repechajes de ascenso/descenso, sin proroga. Nombres = displayName de ESPN sin acentos (selecciones).
     "nations":    {"fuente": "espn", "espn": "uefa.nations", "inicio": "2024-09-01", "nombre": "Nations League",
                    "pais": "Europa", "tz": "Europe/Madrid", "equipos": {}, "alias": {}, "temporada": espn.temporada_nations},
+    # Primera Division de Costa Rica: Apertura 2025 en adelante (Apertura julio-diciembre, Clausura enero-mayo, semifinales y
+    # finales incluidas sin proroga). ESPN puede no publicar tiros, corners, faltas o tarjetas: esas celdas quedan vacias.
+    "costarica":  {"fuente": "espn", "espn": "crc.1", "inicio": "2025-07-20", "nombre": "Primera Division de Costa Rica",
+                   "pais": "Costa Rica", "tz": "America/Costa_Rica", "equipos": {}, "alias": {}, "temporada": espn.temporada},
 }
 EQUIPOS = EQUIPOS_LALIGA   # se reasigna por liga en el ciclo principal
 TZ_LOCAL = "Europe/Madrid"
