@@ -100,7 +100,9 @@ LIGAS = {
     # Primera Division de Costa Rica: temporada 2026-27 (Apertura 2026 en adelante) (Apertura julio-diciembre, Clausura enero-mayo, semifinales y
     # finales incluidas sin proroga). ESPN puede no publicar tiros, corners, faltas o tarjetas: esas celdas quedan vacias.
     "costarica":  {"fuente": "espn", "espn": "crc.1", "inicio": "2026-07-20", "nombre": "Primera Division de Costa Rica",
-                   "pais": "Costa Rica", "tz": "America/Costa_Rica", "equipos": {}, "alias": {}, "temporada": espn.temporada},
+                   "pais": "Costa Rica", "tz": "America/Costa_Rica", "equipos": {}, "alias": {}, "temporada": espn.temporada,
+                   # 0-3 de escritorio: San Carlos sin licencia, el partido nunca se jugo y no debe contar como goles
+                   "no_jugados": [("26/07/2026", "AD San Carlos")]},
 }
 EQUIPOS = EQUIPOS_LALIGA   # se reasigna por liga en el ciclo principal
 TZ_LOCAL = "Europe/Madrid"
@@ -139,6 +141,11 @@ def a_horas(fecha: str, hora_uk: str):
     es = uk.astimezone(ZoneInfo(TZ_LOCAL)).strftime("%H:%M")
     utc = uk.astimezone(ZoneInfo("UTC")).strftime("%H:%M")
     return es, utc
+
+
+def quitar_no_jugados(df: pd.DataFrame, no_jugados: list) -> pd.DataFrame:
+    """Quita partidos ganados en la mesa que nunca se jugaron: lista de (fecha dd/mm/aaaa, local)."""
+    return df[[(f, l) not in no_jugados for f, l in zip(df["Date"], df["HomeTeam"])]].reset_index(drop=True)
 
 
 def jornada_estimada(df: pd.DataFrame) -> pd.Series:
@@ -366,6 +373,7 @@ if __name__ == "__main__":
                 existente = None if completo or not os.path.exists(csv) else csv
                 crudo = espn.descargar(liga["espn"], datetime.strptime(liga["inicio"], "%Y-%m-%d").date(), datetime.now().date(),
                                        liga["alias"], tz=liga["tz"], temporada_de=liga["temporada"], existente=existente)
+                crudo = quitar_no_jugados(crudo, liga.get("no_jugados", []))
                 EQUIPOS = {t: t for t in pd.concat([crudo["HomeTeam"], crudo["AwayTeam"]])}   # ya salen normalizados
             else:
                 crudo = pd.concat([descargar(c, liga["div"]) for c in TEMPORADAS], ignore_index=True)

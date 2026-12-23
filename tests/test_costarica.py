@@ -76,3 +76,11 @@ def test_api_con_liga_que_solo_tiene_goles(tmp_path, monkeypatch, vacias):
     r = c.get("/liga/costarica/partido", params={**q, "met": "corners"})
     assert r.status_code == 422 and "sin datos de corners" in r.json()["detail"]
     api._cache.pop("costarica", None)
+
+
+def test_partido_de_escritorio_no_cuenta():
+    import generar_bbdd as g
+    c = pd.DataFrame({"Date": ["26/07/2026", "02/08/2026"], "HomeTeam": ["AD San Carlos", "Saprissa"]})
+    assert g.quitar_no_jugados(c, g.LIGAS["costarica"]["no_jugados"]).HomeTeam.tolist() == ["Saprissa"]
+    d = kuota.cargar("costarica")
+    assert not ((d.fecha_dt == "26/07/2026") & (d.equipo_local_txt == "AD San Carlos")).any()
