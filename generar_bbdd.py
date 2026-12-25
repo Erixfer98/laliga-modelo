@@ -2,7 +2,7 @@
 generar_bbdd.py — regenera datos/bbdd_<liga>.xlsx + .csv (28 columnas, hojas partidos + diccionario).
   - Si existe datos/xg_<liga>.csv (lo deja fotmob.py), se agregan al final xg_local_val y xg_visitante_val (30 columnas).
   - 5 grandes ligas europeas: football-data.co.uk (se borra y reescribe todo en cada corrida).
-  - Liga MX, Champions League, Europa League, Brasileirao, MLS y Nations League: ESPN via espn.py (football-data no publica sus estadisticas). Incremental: solo
+  - Liga MX, Champions League, Europa League, Brasileirao, MLS, Nations League y Costa Rica: ESPN via espn.py (football-data no publica sus estadisticas). Incremental: solo
     pide los dias nuevos y los mezcla con el CSV existente; con --completo rehace desde el inicio configurado.
 Uso: python generar_bbdd.py                    (todas las ligas)
      python generar_bbdd.py premier            (solo una)
@@ -12,6 +12,7 @@ Uso: python generar_bbdd.py                    (todas las ligas)
      python generar_bbdd.py brasileirao --completo (Brasileirao desde la temporada 2025)
      python generar_bbdd.py mls --completo         (MLS desde la temporada 2025)
      python generar_bbdd.py nations --completo     (Nations League desde la 2024-25)
+     python generar_bbdd.py costarica --completo   (Costa Rica desde el Apertura 2026)
 """
 import os
 from datetime import datetime
@@ -96,6 +97,12 @@ LIGAS = {
     # Final Four y repechajes de ascenso/descenso, sin proroga. Nombres = displayName de ESPN sin acentos (selecciones).
     "nations":    {"fuente": "espn", "espn": "uefa.nations", "inicio": "2024-09-01", "nombre": "Nations League",
                    "pais": "Europa", "tz": "Europe/Madrid", "equipos": {}, "alias": {}, "temporada": espn.temporada_nations},
+    # Primera Division de Costa Rica: temporada 2026-27 (Apertura 2026 en adelante) (Apertura julio-diciembre, Clausura enero-mayo, semifinales y
+    # finales incluidas sin proroga). ESPN puede no publicar tiros, corners, faltas o tarjetas: esas celdas quedan vacias.
+    "costarica":  {"fuente": "espn", "espn": "crc.1", "inicio": "2026-07-20", "nombre": "Primera Division de Costa Rica",
+                   "pais": "Costa Rica", "tz": "America/Costa_Rica", "equipos": {}, "alias": {}, "temporada": espn.temporada,
+                   # 0-3 de escritorio: San Carlos sin licencia, el partido nunca se jugo y no debe contar como goles
+                   "no_jugados": [("26/07/2026", "AD San Carlos")]},
 }
 EQUIPOS = EQUIPOS_LALIGA   # se reasigna por liga en el ciclo principal
 TZ_LOCAL = "Europe/Madrid"
@@ -134,6 +141,11 @@ def a_horas(fecha: str, hora_uk: str):
     es = uk.astimezone(ZoneInfo(TZ_LOCAL)).strftime("%H:%M")
     utc = uk.astimezone(ZoneInfo("UTC")).strftime("%H:%M")
     return es, utc
+
+
+def quitar_no_jugados(df: pd.DataFrame, no_jugados: list) -> pd.DataFrame:
+    """Quita partidos ganados en la mesa que nunca se jugaron: lista de (fecha dd/mm/aaaa, local)."""
+    return df[[(f, l) not in no_jugados for f, l in zip(df["Date"], df["HomeTeam"])]].reset_index(drop=True)
 
 
 def jornada_estimada(df: pd.DataFrame) -> pd.Series:
@@ -361,6 +373,7 @@ if __name__ == "__main__":
                 existente = None if completo or not os.path.exists(csv) else csv
                 crudo = espn.descargar(liga["espn"], datetime.strptime(liga["inicio"], "%Y-%m-%d").date(), datetime.now().date(),
                                        liga["alias"], tz=liga["tz"], temporada_de=liga["temporada"], existente=existente)
+                crudo = quitar_no_jugados(crudo, liga.get("no_jugados", []))
                 EQUIPOS = {t: t for t in pd.concat([crudo["HomeTeam"], crudo["AwayTeam"]])}   # ya salen normalizados
             else:
                 crudo = pd.concat([descargar(c, liga["div"]) for c in TEMPORADAS], ignore_index=True)

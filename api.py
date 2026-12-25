@@ -64,7 +64,7 @@ async def _vida(app):
     yield
 
 
-app = FastAPI(title="Kuota API", description="Poisson + Dixon-Coles para las 5 grandes ligas, Liga MX, Champions League, Europa League, Brasileirão, MLS y Nations League", lifespan=_vida)
+app = FastAPI(title="Kuota API", description="Poisson + Dixon-Coles para las 5 grandes ligas, Liga MX, Champions League, Europa League, Brasileirão, MLS, Nations League y Costa Rica", lifespan=_vida)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
@@ -175,6 +175,8 @@ def _partido_calculado(liga: str, local: str, visitante: str, met: str = "goles"
     c = datos(liga)
     if local not in kuota.equipos(c["df"]) or visitante not in kuota.equipos(c["df"]):
         raise HTTPException(404, "equipo desconocido")
+    if met not in kuota.metricas_con_datos(c["df"]):
+        raise ValueError(f"{kuota.LIGAS[liga]}: sin datos de {kuota.NOM[met].lower()}")
     version_modelo = (_CODIGO_ANALISIS, probabilidades.VERSION, modelo.RHO, modelo.XI, tuple(sorted(modelo.K_MAX.items())), repr(modelo.METRICAS))
     version = hashlib.sha256((c["version"] + repr(version_modelo)).encode()).hexdigest()
     if data_version is not None and data_version != version:

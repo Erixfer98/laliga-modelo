@@ -26,7 +26,7 @@ LIGAS = {"laliga": ("esp.1", "La Liga"), "premier": ("eng.1", "Premier League"),
          "bundesliga": ("ger.1", "Bundesliga"), "ligue1": ("fra.1", "Ligue 1"), "ligamx": ("mex.1", "Liga MX"),
          "champions": ("uefa.champions", "Champions League"), "europa": ("uefa.europa", "Europa League"),
          "brasileirao": ("bra.1", "Brasileirão"), "mls": ("usa.1", "MLS"),
-         "nations": ("uefa.nations", "Nations League")}
+         "nations": ("uefa.nations", "Nations League"), "costarica": ("crc.1", "Costa Rica")}
 TEAMS = "https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/teams"
 SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/soccer/{code}/scoreboard"
 SALIDA = "datos/logos.json"

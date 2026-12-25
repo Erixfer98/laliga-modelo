@@ -26,7 +26,8 @@ from functools import lru_cache
 from itertools import product
 
 LIGAS = {"laliga": "La Liga", "premier": "Premier League", "seriea": "Serie A", "bundesliga": "Bundesliga", "ligue1": "Ligue 1", "ligamx": "Liga MX",
-         "champions": "Champions League", "europa": "Europa League", "brasileirao": "Brasileirão", "mls": "MLS", "nations": "Nations League"}
+         "champions": "Champions League", "europa": "Europa League", "brasileirao": "Brasileirão", "mls": "MLS", "nations": "Nations League",
+         "costarica": "Costa Rica"}
 GOL = ("goles", "goles_1t", "goles_2t")
 MAYOR_NUMERO = ("tiros", "tiros_a_puerta", "corners", "faltas", "amarillas")   # metricas con mercado "quien hace mas"
 NOM = mo.NOMBRES
@@ -89,11 +90,23 @@ def resumen_liga(df: pd.DataFrame) -> dict:
             "partidos_total": len(df), "equipos": equipos(df), "torneos_recientes": torneos_recientes(df)}
 
 
+MIN_COBERTURA = 0.5   # una metrica se muestra si al menos la mitad de los partidos de la liga trae el dato
+SOLO_METRICAS = {"costarica": GOL}   # ligas limitadas a mano: Costa Rica solo goles por ahora (Erick, 23/12/2026)
+
+
+def metricas_con_datos(df: pd.DataFrame) -> list:
+    """Metricas que la fuente si publica en esta liga. Goles siempre esta. Las demas no se muestran ni se modelan."""
+    permitidas = SOLO_METRICAS.get(df.attrs.get("liga"), mo.METRICAS)
+    return [met for met, (col_l, col_v, _) in mo.METRICAS.items() if met in permitidas and
+            (met == "goles" or df[[col_l, col_v]].notna().all(axis=1).mean() >= MIN_COBERTURA)]
+
+
 def medias_por_metrica(df: pd.DataFrame) -> list:
     """Medias de la liga por metrica (todas las temporadas cargadas), la linea .5 mas cercana a la media del total
     y el % de partidos por encima de esa linea."""
     filas = []
-    for met, (col_l, col_v, _) in mo.METRICAS.items():
+    for met in metricas_con_datos(df):
+        col_l, col_v, _ = mo.METRICAS[met]
         d = df.dropna(subset=[col_l, col_v]); tot = d[col_l] + d[col_v]
         ln = float(np.floor(tot.mean()) + 0.5)
         filas.append({"metrica": met, "nombre": NOM_CORTO[met], "local": float(d[col_l].mean()), "visitante": float(d[col_v].mean()),
@@ -125,6 +138,7 @@ def tabla_posiciones(df: pd.DataFrame, temp: str) -> list:
 
 def tendencias(df: pd.DataFrame, met: str, n: int = 5) -> dict:
     """Equipos con mayor y menor promedio total de la metrica en sus ultimos n partidos, vs media liga."""
+    met = met if met in metricas_con_datos(df) else "goles"
     ml = mo.medias_liga(df, met)
     filas = []
     for eq in equipos(df):
@@ -267,7 +281,7 @@ def cumple(h: pd.DataFrame, mk: dict, lado: str) -> pd.Series:
 
 def ventaja(liga: str, met: str, regla: dict) -> str:
     """'probada' = en la prueba el modelo eligió mejor que el lado más común · 'sin ventaja' = empató con él ·
-    'sin probar' = mercado o liga que la prueba no cubrió (doble oportunidad, ambos anotan, mayor número, 1X2 por tiempo, Champions, Europa League, Brasileirão, MLS, Nations League)."""
+    'sin probar' = mercado o liga que la prueba no cubrió (doble oportunidad, ambos anotan, mayor número, 1X2 por tiempo, Champions, Europa League, Brasileirão, MLS, Nations League, Costa Rica)."""
     if liga not in LIGAS_PROBADAS:
         return "sin probar"
     if regla["tipo"] == "ou":
@@ -916,7 +930,7 @@ DICCIONARIO = [
     ("Banca", "½, ¼, ⅛ Kelly", "La mitad, un cuarto y un octavo del Kelly completo. Para parlays usa ¼ o ⅛: menos crecimiento pero mucha menos probabilidad de quebrar."),
     ("Banca", "Patas no independientes", "Dos patas del mismo partido (ej. gana Madrid + over 2.5) están relacionadas; multiplicar sus probabilidades da un número inexacto."),
     ("Datos", "xG", "Goles esperados de FotMob (La Liga, Premier, Serie A, Bundesliga, Ligue 1 y Champions), en la métrica Goles. A favor = el xG que generó el equipo; en contra = el que le generaron. Local: sus últimos 5 en casa; visitante: sus últimos 5 fuera. CV = desviación ÷ promedio (con 3 partidos o más). Liga = promedio de la liga en la temporada actual para el mismo lado: el xG a favor del local se compara con lo que generan los locales de la liga y su xG en contra con lo que generan los visitantes (al revés para el visitante). Verde = mejor que la liga (genera más o le generan menos); rojo = peor."),
-    ("Datos", "Fuente", "football-data.co.uk para las 5 ligas europeas; ESPN para Liga MX, Champions League, Europa League, Brasileirão, MLS y Nations League. Se descarga todos los días a las 6:00 am (Guatemala) por GitHub Actions."),
+    ("Datos", "Fuente", "football-data.co.uk para las 5 ligas europeas; ESPN para Liga MX, Champions League, Europa League, Brasileirão, MLS, Nations League y Costa Rica. Se descarga todos los días a las 6:00 am (Guatemala) por GitHub Actions."),
     ("Datos", "Columnas _val", "goles, goles 1er/2do tiempo, tiros, tiros a puerta, corners, faltas, amarillas y rojas, cada una para local y visitante."),
     ("Datos", "Jornada", "Estimada: partido n-ésimo de cada equipo en la temporada. Un aplazado se cuenta cuando se jugó."),
     ("Datos", "Temporada", "Europa: formato 2025-26 (agosto a mayo). Liga MX: Clausura AAAA (enero-junio) y Apertura AAAA (julio-diciembre), Liguilla incluida. Champions: 2025-26 y 2026-27, solo partidos de Champions (fase de liga y eliminatorias; sin previas ni partidos con prórroga). Europa League: igual que Champions. Brasileirão y MLS: año calendario (2025, 2026); en MLS se incluyen los playoffs sin partidos con prórroga. Nations League: ediciones 2024-25 y 2026-27 (selecciones; ligas A a D, cuartos, Final Four y repechajes, sin partidos con prórroga)."),

@@ -95,6 +95,7 @@ export function usePartidoRapido(
   base: Base | null,
   met: string,
   cfgs: Record<string, Cfg>,
+  mets: string[] = Object.keys(METRICAS),
 ) {
   const [, setRev] = useState(0);
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -104,7 +105,7 @@ export function usePartidoRapido(
   useEffect(() => {
     if (!base) return;
     const ctrl = new AbortController();
-    const orden = [met, ...Object.keys(METRICAS).filter((m) => m !== met)];
+    const orden = [met, ...mets.filter((m) => m !== met)];
     (async () => {
       for (const m of orden) {
         const k = clave(base, m, cfgs[m]);

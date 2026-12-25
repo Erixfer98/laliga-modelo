@@ -16,6 +16,7 @@ export const LIGAS: Record<string, string> = {
   brasileirao: "Brasileirão",
   mls: "MLS",
   nations: "Nations League",
+  costarica: "Costa Rica",
 };
 export const METRICAS: Record<string, string> = {
   goles: "Goles",

@@ -105,6 +105,7 @@ export function LigaLogo({
     brasileirao: "BR",
     mls: "US",
     nations: "NL",
+    costarica: "CR",
     nba: "NBA",
   };
   return (

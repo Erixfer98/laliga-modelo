@@ -7,7 +7,7 @@ import { autorizado } from "@/lib/gate";
 
 export const metadata: Metadata = {
   title: "Kuota · Parlays con datos",
-  description: "Poisson + Dixon-Coles para las 5 grandes ligas, Liga MX, Champions League, Europa League, Brasileirão, MLS y Nations League",
+  description: "Poisson + Dixon-Coles para las 5 grandes ligas, Liga MX, Champions League, Europa League, Brasileirão, MLS, Nations League y Costa Rica",
 };
 export const viewport: Viewport = {
   width: "device-width",

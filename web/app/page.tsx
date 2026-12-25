@@ -14,15 +14,18 @@ import { ErrorBox } from "@/components/ui";
 const NS = [5, 10];
 
 export default function Partido() {
-  const { liga, met, setMet, boleto, addLeg } = useStore();
-  const { equipos, local, visitante, setLocal, setVisitante, listo, error: errorEquipos, reintentar: reintentarEquipos } = usePartido();
+  const { liga, met: metElegida, setMet, boleto, addLeg } = useStore();
+  const { equipos, metricas, local, visitante, setLocal, setVisitante, listo, error: errorEquipos, reintentar: reintentarEquipos } = usePartido();
+  // Hay ligas donde la fuente no publica todo (ej. Costa Rica): se muestran solo las métricas con datos.
+  const mets = metricas.length ? metricas : Object.keys(METRICAS);
+  const met = mets.includes(metElegida) ? metElegida : "goles";
   const [n, setN] = useState(5);
   const [filtro, setFiltro] = useState<Filtro>("Todos");
   const partido = `${liga}|${local}|${visitante}`;
   const [lineas, setLineas] = useState<{ partido: string; cfgs: Record<string, Cfg> }>({ partido: "", cfgs: {} });
   const cfgs = lineas.partido === partido ? lineas.cfgs : {};
   const base = listo && local && visitante ? { liga, local, visitante, n, filtro } : null;
-  const { data, error, reintentar } = usePartidoRapido(base, met, cfgs);
+  const { data, error, reintentar } = usePartidoRapido(base, met, cfgs, mets);
   const cara = useApi<VistaCara>(base ? `/liga/${liga}/cara` : null, { local, visitante }, { cache: true });
   const caraOk = cara.data && cara.data.liga === liga && cara.data.local === local && cara.data.visitante === visitante ? cara.data : null;
 
@@ -59,7 +62,7 @@ export default function Partido() {
       )}
 
       <div role="group" aria-label="Métrica" className="scrollx flex lg:flex-wrap gap-1.5 -mx-4 px-4 lg:mx-0 lg:px-0 pb-1">
-        {Object.keys(METRICAS).map((m) => (
+        {mets.map((m) => (
           <button
             key={m}
             type="button"

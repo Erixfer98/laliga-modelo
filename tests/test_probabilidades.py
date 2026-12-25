@@ -309,6 +309,7 @@ def test_etiqueta_sin_ventaja():
     assert ku.ventaja("brasileirao", "tiros", {"tipo": "ou", "lado": "local", "linea": 12.5, "over": True}) == "sin probar"
     assert ku.ventaja("mls", "tiros", {"tipo": "ou", "lado": "local", "linea": 12.5, "over": True}) == "sin probar"
     assert ku.ventaja("nations", "tiros", {"tipo": "ou", "lado": "local", "linea": 12.5, "over": True}) == "sin probar"
+    assert ku.ventaja("costarica", "goles", {"tipo": "ou", "lado": "local", "linea": 1.5, "over": True}) == "sin probar"
     a = analisis("laliga", "Barcelona", "Racing Santander", "corners")
     assert all(m["ventaja"] in ("probada", "sin ventaja", "sin probar") for m in a["mercados"])
 
