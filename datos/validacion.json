@@ -1,5 +1,5 @@
 {
- "fecha": "27/12/2026 17:50 UTC",
+ "fecha": "28/12/2026 22:01 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -13,7 +13,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 25 dias (02/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 26 dias (02/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -43,7 +43,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 18 dias (09/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 19 dias (09/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -59,7 +59,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 17 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 18 dias (10/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -89,7 +89,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 17 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 18 dias (10/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -105,7 +105,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 14 dias (13/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 15 dias (13/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -136,7 +136,7 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 40 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 41 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
