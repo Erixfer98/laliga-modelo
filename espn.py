@@ -1,5 +1,5 @@
 """
-espn.py — fuente ESPN para ligas que football-data.co.uk no cubre con estadisticas (hoy: Liga MX, Champions League, Europa League, Brasileirao, MLS y Nations League).
+espn.py — fuente ESPN para ligas que football-data.co.uk no cubre con estadisticas (hoy: Liga MX, Champions League, Europa League, Brasileirao, MLS, Nations League y Costa Rica).
 Portado del notebook cargar_estadisticas_espn_v2 (Colab) que ya genero la BBDD de Liga MX.
 
 Como funciona:
@@ -7,7 +7,8 @@ Como funciona:
      tiros, tiros a puerta, corners, faltas, amarillas y rojas.
   2. summary por partido: goles al descanso (keyEvents con respaldo en linescores) y tarjetas
      (keyEvents con respaldo en boxscore).
-  3. Temporada por fecha: Liga MX enero-junio = "Clausura AAAA", julio-diciembre = "Apertura AAAA";
+     Dato que ESPN no publica = celda vacia, nunca 0.
+  3. Temporada por fecha: Liga MX y Costa Rica enero-junio = "Clausura AAAA", julio-diciembre = "Apertura AAAA";
      Champions y Europa League julio-junio = "AAAA-AA" (temporada_europa); Nations League por edicion (temporada_nations); Brasileirao y MLS ano calendario = "AAAA"
      (temporada_anual). Hora local = zona horaria de la liga (tz).
      Partidos con proroga (periodo > 2) se descartan: el modelo es de 90 minutos.
@@ -84,14 +85,19 @@ def stat(comp: dict, name: str):
     return None
 
 
-def descanso_y_tarjetas(liga: str, event_id: str, hid: str, aid: str) -> dict:
-    """Goles al descanso y tarjetas por equipo desde el summary del partido (misma logica del notebook)."""
+def descanso_y_tarjetas(liga: str, event_id: str, hid: str, aid: str, goles: int = None) -> dict:
+    """Goles al descanso y tarjetas por equipo desde el summary del partido (misma logica del notebook).
+    None (celda vacia) si ESPN no publica el dato: un partido sin cobertura no es un partido con 0 tarjetas.
+    goles = goles del partido: sin linescores, el descanso solo vale si ESPN publico todos los goles."""
     s = get(SUM.format(liga=liga), event=event_id)
     ht, yc, rc = {hid: 0, aid: 0}, {hid: 0, aid: 0}, {hid: 0, aid: 0}
+    n_goles, hay_ls, hay_tarjetas = 0, set(), False
     for k in s.get("keyEvents", []):
         typ = norm(k.get("type", {}).get("text", "")); tid = k.get("team", {}).get("id"); per = k.get("period", {}).get("number")
         if tid not in ht:
             continue
+        n_goles += bool(k.get("scoringPlay"))
+        hay_tarjetas |= "yellow" in typ or "red" in typ
         if k.get("scoringPlay") and per == 1:
             ht[tid] += 1
         elif "yellow" in typ:
@@ -101,15 +107,20 @@ def descanso_y_tarjetas(liga: str, event_id: str, hid: str, aid: str) -> dict:
     for c in s.get("header", {}).get("competitions", [{}])[0].get("competitors", []):   # respaldo descanso
         ls = c.get("linescores", [])
         if ls and c.get("team", {}).get("id") in ht and "value" in ls[0]:
-            ht[c["team"]["id"]] = int(ls[0]["value"])
+            ht[c["team"]["id"]] = int(ls[0]["value"]); hay_ls.add(c["team"]["id"])
     for t in s.get("boxscore", {}).get("teams", []):                                    # respaldo tarjetas
         tid = t.get("team", {}).get("id")
         for st in t.get("statistics", []):
             n = st.get("name", "")
+            hay_tarjetas |= tid in yc and n == "yellowCards"
             if tid in yc and n == "yellowCards" and yc[tid] == 0:
                 yc[tid] = int(float(st.get("displayValue", 0)))
             if tid in rc and n == "redCards" and rc[tid] == 0:
                 rc[tid] = int(float(st.get("displayValue", 0)))
+    if len(hay_ls) < 2 and goles is not None and n_goles != goles:
+        ht = {hid: None, aid: None}
+    if not hay_tarjetas:
+        yc, rc = {hid: None, aid: None}, {hid: None, aid: None}
     return {"ht_l": ht[hid], "ht_v": ht[aid], "yc_l": yc[hid], "yc_v": yc[aid], "rc_l": rc[hid], "rc_v": rc[aid]}
 
 
@@ -155,8 +166,11 @@ def partidos_dia(liga: str, dia: dt.date, alias: dict, tz: str, temporada_de=tem
              "FTHG": int(float(home.get("score", 0))), "FTAG": int(float(away.get("score", 0)))}
         for key, col in STATS.items():
             f[f"{col}_l"], f[f"{col}_v"] = stat(home, key), stat(away, key)
+        sin_cobertura = not f["tiros_l"] and not f["tiros_v"]      # 0 tiros entre los dos = ESPN no cubrio el partido
+        if sin_cobertura:
+            f.update({f"{col}_{lado}": None for col in STATS.values() for lado in ("l", "v")})
         try:
-            f.update(descanso_y_tarjetas(liga, e["id"], home["team"]["id"], away["team"]["id"]))
+            f.update(descanso_y_tarjetas(liga, e["id"], home["team"]["id"], away["team"]["id"], f["FTHG"] + f["FTAG"]))
         except Exception as ex:
             print(f"AVISO: sin summary para {f['Date']} {f['HomeTeam']}-{f['AwayTeam']}: {ex}")
             f.update({"ht_l": None, "ht_v": None, "yc_l": None, "yc_v": None, "rc_l": None, "rc_v": None})

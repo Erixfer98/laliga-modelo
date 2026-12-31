@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, LIGAS, type VistaInicio } from "@/lib/api";
 import { useStore } from "@/lib/store";
 import { Crest, LigaLogo } from "./Crest";
-const cache: Record<string, { equipos: string[]; time: number }> = {};
+const cache: Record<string, { equipos: string[]; metricas: string[]; time: number }> = {};
 const pending: Record<string, Promise<string[]> | undefined> = {};
 export function useEquipos(liga: string) {
   const [rev, setRev] = useState(0);
@@ -20,7 +20,7 @@ export function useEquipos(liga: string) {
     }
     pending[liga] ??= api<VistaInicio>(`/liga/${liga}`)
       .then((v) => {
-        cache[liga] = { equipos: v.equipos, time: Date.now() };
+        cache[liga] = { equipos: v.equipos, metricas: v.medias.map((m) => m.metrica), time: Date.now() };
         return v.equipos;
       })
       .finally(() => {
@@ -37,6 +37,8 @@ export function useEquipos(liga: string) {
   }, [liga, rev]);
   return {
     equipos: result.liga === liga ? result.equipos : [],
+    /** Métricas que la fuente sí publica en esta liga. */
+    metricas: (result.liga === liga && cache[liga]?.metricas) || [],
     error: result.liga === liga ? result.error : null,
     reintentar: () => {
       delete cache[liga];
@@ -46,7 +48,7 @@ export function useEquipos(liga: string) {
 }
 export function usePartido() {
   const { liga, partidos, setPartido } = useStore();
-  const { equipos, error, reintentar } = useEquipos(liga);
+  const { equipos, metricas, error, reintentar } = useEquipos(liga);
   const saved = partidos[liga];
   const local =
     saved?.local && equipos.includes(saved.local)
@@ -61,6 +63,7 @@ export function usePartido() {
       : (others[0] ?? "");
   return {
     equipos,
+    metricas,
     local,
     visitante,
     listo: equipos.length > 1,

@@ -43,6 +43,10 @@
   "nations": {
    "nombre": "Nations League",
    "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2395.png"
+  },
+  "costarica": {
+   "nombre": "Costa Rica",
+   "logo": "https://a.espncdn.com/i/leaguelogos/soccer/500/2245.png"
   }
  },
  "equipos": {
@@ -357,6 +361,18 @@
    "Turkiye": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png",
    "Ukraine": "https://a.espncdn.com/i/teamlogos/countries/500/ukr.png",
    "Wales": "https://a.espncdn.com/i/teamlogos/countries/500/wal.png"
+  },
+  "costarica": {
+   "AD San Carlos": "https://a.espncdn.com/i/teamlogos/soccer/500/859.png",
+   "Alajuelense": "https://a.espncdn.com/i/teamlogos/soccer/500/2057.png",
+   "Cartagines": "https://a.espncdn.com/i/teamlogos/soccer/500/7239.png",
+   "Escorpiones Belen": "https://a.espncdn.com/i/teamlogos/soccer/500/132447.png",
+   "Herediano": "https://a.espncdn.com/i/teamlogos/soccer/500/862.png",
+   "Inter de San Carlos": "https://a.espncdn.com/i/teamlogos/soccer/500/131790.png",
+   "Perez Zeledon": "https://a.espncdn.com/i/teamlogos/soccer/500/7234.png",
+   "Puntarenas FC": "https://a.espncdn.com/i/teamlogos/soccer/500/7237.png",
+   "Saprissa": "https://a.espncdn.com/i/teamlogos/soccer/500/858.png",
+   "Sporting San Jose": "https://a.espncdn.com/i/teamlogos/soccer/500/20705.png"
   }
  }
 }

@@ -692,7 +692,8 @@ if pagina == "Inicio":
 
     sec("Tendencias · últimos 5 partidos", "Promedio del equipo (a favor + en contra) en sus últimos 5 partidos, comparado con la media de la liga. "
         "Sirve para elegir qué partido y mercado analizar.")
-    met_h = st.pills("Métrica tendencias", list(mo.METRICAS), format_func=lambda x: NOM[x], default="corners", label_visibility="collapsed")
+    mets_h = kuota.metricas_con_datos(df)
+    met_h = st.pills("Métrica tendencias", mets_h, format_func=lambda x: NOM[x], default="corners" if "corners" in mets_h else "goles", label_visibility="collapsed")
     if met_h:
         tt = kuota.tendencias(df, met_h)
         media, filas_t = tt["media_liga"], tt["filas"]
@@ -824,7 +825,8 @@ elif pagina == "Cara a cara":
 else:
     local, visitante = selector_partido()
     partido = f"{local} vs {visitante} ({LIGA})"
-    met = st.pills("Métrica", list(mo.METRICAS), format_func=lambda x: NOM[x], default=ss.get("met", "goles"),
+    mets = kuota.metricas_con_datos(df)
+    met = st.pills("Métrica", mets, format_func=lambda x: NOM[x], default=ss.get("met") if ss.get("met") in mets else "goles",
                    label_visibility="collapsed", key="met_w") or "goles"
     ss.met = met
     key_cfg = f"cfg_{met}_{local}_{visitante}"          # lineas elegidas por el usuario (se recuerdan por partido y metrica)
@@ -1038,4 +1040,4 @@ with st.popover("IA"):
         ss.chat = []; st.rerun()
 
 st.markdown(f'<div class="note" style="margin-top:18px">{LIGA}: {len(df)} partidos cargados, último el {df["fecha"].max():%d/%m/%Y}. '
-            f'Fuente: {"ESPN" if ss.liga in ("ligamx", "champions", "europa", "brasileirao", "mls", "nations") else "football-data.co.uk"}. Los términos de la app están explicados en el Diccionario.</div>', unsafe_allow_html=True)
+            f'Fuente: {"ESPN" if ss.liga in ("ligamx", "champions", "europa", "brasileirao", "mls", "nations", "costarica") else "football-data.co.uk"}. Los términos de la app están explicados en el Diccionario.</div>', unsafe_allow_html=True)
