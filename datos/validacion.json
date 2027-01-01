@@ -1,5 +1,5 @@
 {
- "fecha": "31/12/2026 19:33 UTC",
+ "fecha": "01/01/2027 19:30 UTC",
  "ligas": {
   "brasileirao": {
    "partidos": 760,
@@ -13,7 +13,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 29 dias (02/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 30 dias (02/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -29,7 +29,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 11 dias (20/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 12 dias (20/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -45,7 +45,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 22 dias (09/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 23 dias (09/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -61,7 +61,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 21 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 22 dias (10/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -76,7 +76,9 @@
    "vacias": 0,
    "duplicados": 0,
    "errores": [],
-   "avisos": [],
+   "avisos": [
+    "ultimo partido hace 11 dias (21/12/2026); revisar si la fuente dejo de actualizar"
+   ],
    "ok": true
   },
   "ligamx": {
@@ -91,7 +93,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 21 dias (10/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 22 dias (10/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -107,7 +109,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 18 dias (13/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 19 dias (13/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -123,7 +125,7 @@
    "duplicados": 0,
    "errores": [],
    "avisos": [
-    "ultimo partido hace 13 dias (18/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 14 dias (18/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -140,7 +142,7 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 05/09/2024 Scotland-Poland)",
-    "ultimo partido hace 44 dias (17/11/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 45 dias (17/11/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   },
@@ -171,7 +173,7 @@
    "errores": [],
    "avisos": [
     "2 celdas de estadisticas vacias en 1 partidos (ej. 29/10/2026 Fiorentina-Atalanta)",
-    "ultimo partido hace 11 dias (20/12/2026); revisar si la fuente dejo de actualizar"
+    "ultimo partido hace 12 dias (20/12/2026); revisar si la fuente dejo de actualizar"
    ],
    "ok": true
   }
